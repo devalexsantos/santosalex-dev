@@ -9,9 +9,7 @@
     "stack": "Stack",
     "howIBuild": "Como Construo",
     "about": "Sobre",
-    "recruiterMode": "Modo Recrutador",
-    "contact": "Contato",
-    "askAi": "Perguntar à IA"
+    "contact": "Contato"
   },
   "home": {
     "badge": "Disponível para projetos",
@@ -20,7 +18,6 @@
     "titleAccent": "SaaS, experiências com IA e aplicações web escaláveis.",
     "subtitle": "Transformo ideias em produtos reais usando Next.js, TypeScript, Node.js, Postgres, pgvector, Docker e integrações inteligentes com IA.",
     "ctaProjects": "Ver projetos",
-    "ctaChat": "Perguntar à IA",
     "ctaContact": "Entrar em contato",
     "ctaBuildNotes": "Ler Build Notes",
     "statusLabel": "Disponível para novos projetos",
@@ -176,9 +173,6 @@
       "demos": "Demo e código-fonte",
       "learnings": "Resultados e aprendizados",
       "nextSteps": "Próximos passos",
-      "askAi": "Pergunte à IA sobre {projectTitle}",
-      "askAiPlaceholder": "O que você gostaria de saber sobre este projeto?",
-      "askAiSoon": "Disponível na Fase 5",
       "relatedProjects": "Outros projetos",
       "viewDemo": "Ver demo",
       "viewSource": "Ver código",
@@ -312,10 +306,7 @@
         "translated": "Traduzido (não revisado)",
         "reviewed": "Revisado"
       },
-      "generateButton": "Gerar tradução com IA",
       "translating": "Traduzindo...",
-      "generateError": "Erro ao traduzir com a OpenAI. Tente novamente.",
-      "generateSuccess": "Tradução gerada! Revise e salve quando estiver pronto.",
       "markReviewed": "Marcar como revisado ao salvar",
       "reviewedHint": "o status será atualizado para Revisado",
       "disabledNew": "Salve o projeto primeiro para habilitar a tradução."
@@ -353,54 +344,6 @@
         "intermediate": "Intermediário",
         "advanced": "Avançado",
         "expert": "Expert"
-      }
-    },
-    "aiDocuments": {
-      "title": "AI Documents",
-      "new": "Novo documento",
-      "edit": "Editar documento",
-      "saveSuccess": "Documento salvo com sucesso.",
-      "deleteSuccess": "Documento excluído.",
-      "deleteConfirm": "Tem certeza que deseja excluir este documento? Todos os chunks e embeddings associados serão removidos.",
-      "reindex": "Marcar para re-indexação",
-      "reindexAll": "Re-indexar todos pendentes",
-      "reindexHint": "A pipeline de embeddings será executada na Fase 5. Marcar como pendente já agora deixa o documento na fila correta.",
-      "fields": {
-        "title": "Título",
-        "sourceType": "Tipo de fonte",
-        "sourceId": "Source ID",
-        "locale": "Locale",
-        "content": "Conteúdo (Markdown)",
-        "metadata": "Metadata (JSON)"
-      },
-      "sourceTypes": {
-        "project": "Projeto",
-        "post": "Post",
-        "profile": "Perfil",
-        "experience": "Experiência",
-        "faq": "FAQ",
-        "page": "Página"
-      },
-      "locales": {
-        "pt-BR": "Português (pt-BR)",
-        "en": "English (en)"
-      },
-      "indexedStatus": {
-        "indexed": "Indexado",
-        "pending": "Pendente"
-      }
-    },
-    "chatLogs": {
-      "title": "Chat Logs",
-      "empty": "Nenhuma conversa registrada ainda — a fase 5 (RAG / chat público) ainda não foi implementada.",
-      "messageCount": "mensagens",
-      "firstMessage": "Primeira mensagem",
-      "feedbackCount": "Feedbacks",
-      "sessionTranscript": "Transcrição",
-      "role": {
-        "user": "Usuário",
-        "assistant": "Assistente",
-        "system": "Sistema"
       }
     },
     "profile": {
@@ -465,39 +408,8 @@
         "generalTab": "Campos que não dependem de idioma. Textos bilíngues ficam nas abas PT-BR e EN.",
         "ptBRTab": "Conteúdo fonte em português. Preencha aqui primeiro, depois espelhe na aba EN.",
         "enTab": "Versão em inglês. Adapte naturalmente — não traduza palavra por palavra.",
-        "saveHint": "O perfil alimenta o assistente de IA diretamente — salvar re-indexa o conteúdo.",
         "addInPtBR": "Adicione na aba PT-BR primeiro."
       }
-    }
-  },
-  "chat": {
-    "title": "Pergunte à IA",
-    "disclaimer": "Powered by AI · Sempre revise as respostas",
-    "emptyTitle": "Olá! Sou o assistente do portfólio do Alex.",
-    "emptySubtitle": "Pergunte sobre projetos, stack, experiências ou qualquer coisa que queira saber.",
-    "send": "Enviar",
-    "clear": "Limpar conversa",
-    "loading": "Pensando...",
-    "error": "Ocorreu um erro. Tente novamente.",
-    "rateLimit": "Você atingiu o limite de uso. Tente novamente em breve.",
-    "sourceHint": "Perguntando sobre este projeto",
-    "placeholder": "Faça uma pergunta sobre o Alex...",
-    "suggestions": {
-      "1": "Qual projeto usa IA?",
-      "2": "Como é a stack técnica?",
-      "3": "Conte sobre o AdvLink",
-      "4": "Para qual tipo de vaga ele se encaixa?"
-    }
-  },
-  "projectIntelligence": {
-    "title": "Pergunte à IA sobre este projeto",
-    "subtitle": "Faça perguntas técnicas sobre este projeto — stack, decisões, desafios e mais.",
-    "suggestions": {
-      "1": "Qual foi o maior desafio técnico?",
-      "2": "Como esse projeto escala?",
-      "3": "Por que essa stack foi escolhida?",
-      "4": "Como a IA é usada aqui?",
-      "5": "Que melhorias futuras seriam feitas?"
     }
   },
   "buildNotes": {
@@ -526,45 +438,6 @@
       "experiment": "Experimentos",
       "deploy": "Deploy",
       "performance": "Performance"
-    }
-  },
-  "recruiter": {
-    "eyebrow": "Recruiter Mode",
-    "title": "Veja Alex pela lente da",
-    "titleAccent": "vaga que você está contratando",
-    "subtitle": "Escolha um tipo de vaga e a IA gera um resumo personalizado do perfil do Alex — com pontos fortes, projetos relevantes e por que ele pode encaixar.",
-    "pickRole": "Escolha a vaga",
-    "pickRoleHint": "Selecione um tipo abaixo para começar.",
-    "generating": "Gerando resumo personalizado…",
-    "regenerate": "Trocar vaga",
-    "error": "Ocorreu um erro ao gerar o resumo. Tente novamente.",
-    "rateLimit": "Limite de uso atingido. Tente novamente em alguns minutos.",
-    "disclaimer": "Resumo gerado por IA usando RAG sobre o conteúdo cadastrado por Alex.",
-    "roles": {
-      "frontend-developer": {
-        "label": "Frontend Developer",
-        "description": "Interfaces modernas com React, Next.js, TypeScript e design system"
-      },
-      "fullstack-developer": {
-        "label": "Fullstack Developer",
-        "description": "Frontend + backend + banco + deploy em um único builder"
-      },
-      "product-engineer": {
-        "label": "Product Engineer",
-        "description": "Pensa produto, hipótese e métrica antes de codar"
-      },
-      "ai-engineer": {
-        "label": "AI Engineer",
-        "description": "RAG, embeddings, pgvector, LLMs e prompt engineering aplicado"
-      },
-      "saas-builder": {
-        "label": "SaaS Builder",
-        "description": "MVPs com Stripe, multi-tenant, billing e onboarding"
-      },
-      "startup-developer": {
-        "label": "Startup Developer",
-        "description": "Lean, scrappy, end-to-end ownership de produto"
-      }
     }
   },
   "about": {

@@ -4,11 +4,10 @@
  * Mirrors the transaction + RAG-sync logic of saveProject() in the admin
  * server action, but skips the auth check and the redirect() that would
  * blow up outside of a request context. Everything else (transaction,
- * dedupe-and-recreate of relations, syncProjectToAiDocuments) is preserved.
+ * dedupe-and-recreate of relations) is preserved.
  */
 
 import { prisma } from "@/lib/prisma";
-import { syncProjectToAiDocuments } from "@/lib/ai/sync";
 
 type Bilingual = { "pt-BR": string; en: string };
 
@@ -136,8 +135,6 @@ export async function upsertProjectFromPayload(p: ProjectPayload): Promise<{
 
     return proj;
   });
-
-  await syncProjectToAiDocuments(project.id);
 
   return { id: project.id, created: !existing };
 }

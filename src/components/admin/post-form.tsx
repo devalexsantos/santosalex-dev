@@ -4,9 +4,8 @@ import { useState, useTransition } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { Sparkles, Loader2 } from "lucide-react";
 import { postSchema, type PostFormValues } from "@/lib/validators/post";
-import { savePost, translatePostToEn } from "@/app/admin/(authed)/posts/_actions";
+import { savePost } from "@/app/admin/(authed)/posts/_actions";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -73,12 +72,11 @@ const POST_CATEGORIES = [
   "performance",
 ] as const;
 
-export function PostForm({ defaultValues, groupId }: PostFormProps) {
+export function PostForm({ defaultValues }: PostFormProps) {
   const [isPending, startTransition] = useTransition();
-  const [isTranslating, setIsTranslating] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
 
-  const [translationStatus, setTranslationStatus] = useState<TranslationStatus>(
+  const [translationStatus] = useState<TranslationStatus>(
     (defaultValues.translationStatus as TranslationStatus) ?? "draft"
   );
 
@@ -123,7 +121,6 @@ export function PostForm({ defaultValues, groupId }: PostFormProps) {
   });
 
   const watchedPtTitle = watch("pt-BR.title");
-  const watchedPtContent = watch("pt-BR.content");
   const markReviewedValue = watch("markReviewed");
 
   // Auto-fill translationGroupId from PT-BR title slug if empty
@@ -138,36 +135,6 @@ export function PostForm({ defaultValues, groupId }: PostFormProps) {
         .trim()
         .replace(/\s+/g, "-");
       setValue("translationGroupId", slug);
-    }
-  }
-
-  const ptHasContent = !!(watchedPtTitle?.trim() && watchedPtContent?.trim());
-  // AI button only active when a saved group exists
-  const canTranslate = !!groupId && ptHasContent;
-
-  // ── AI translate handler ──
-  async function handleTranslate() {
-    if (!groupId) return;
-    setIsTranslating(true);
-    try {
-      const result = await translatePostToEn(groupId);
-      if (!result.ok) {
-        toast.error(result.error);
-        return;
-      }
-      const { enFields } = result;
-      setValue("en.slug", enFields.slug);
-      setValue("en.title", enFields.title);
-      setValue("en.excerpt", enFields.excerpt);
-      setValue("en.content", enFields.content);
-      setValue("en.seoTitle", enFields.seoTitle);
-      setValue("en.seoDescription", enFields.seoDescription);
-      setValue("translationStatus", result.translationStatus);
-      setTranslationStatus(result.translationStatus);
-      setActiveTab("en");
-      toast.success("Tradução gerada! Revise e salve quando estiver pronto.");
-    } finally {
-      setIsTranslating(false);
     }
   }
 
@@ -387,51 +354,22 @@ export function PostForm({ defaultValues, groupId }: PostFormProps) {
 
         {/* ── TAB: EN ── */}
         <TabsContent value="en" className="space-y-5">
-          {/* AI Translation panel */}
-          <div className="rounded-xl border border-violet-500/20 bg-violet-500/[0.04] p-4">
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-medium text-white/80">
-                    Tradução automática com IA
-                  </p>
-                  <TranslationStatusBadge status={translationStatus} />
-                </div>
-                <p className="text-[11px] text-white/40">
-                  {!groupId
-                    ? "Salve o post primeiro para habilitar a tradução."
-                    : !ptHasContent
-                    ? "Preencha o título e conteúdo em pt-BR para habilitar."
-                    : "Gera título, resumo, conteúdo e SEO em inglês. Revise antes de salvar."}
+          {/* Translation status panel (manual translation) */}
+          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-medium text-white/80">
+                  Versão em inglês
                 </p>
+                <TranslationStatusBadge status={translationStatus} />
               </div>
-              <Button
-                type="button"
-                disabled={!canTranslate || isTranslating}
-                onClick={handleTranslate}
-                className={cn(
-                  "shrink-0 gap-1.5 text-xs font-medium transition-all",
-                  canTranslate
-                    ? "bg-gradient-to-r from-violet-600 to-violet-500 text-white shadow-lg shadow-violet-500/20 hover:from-violet-500 hover:to-violet-400"
-                    : "border border-white/[0.06] bg-transparent text-white/25"
-                )}
-              >
-                {isTranslating ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Traduzindo...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Gerar tradução com IA
-                  </>
-                )}
-              </Button>
+              <p className="text-[11px] text-white/40">
+                Escreva a versão EN espelhando o conteúdo pt-BR. Marque como revisado quando estiver pronta.
+              </p>
             </div>
 
             {/* Mark as reviewed switch */}
-            {translationStatus === "translated" && (
+            {translationStatus !== "reviewed" && (
               <div className="mt-4 flex items-center gap-3 border-t border-white/[0.06] pt-4">
                 <Controller
                   control={control}

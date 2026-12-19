@@ -15,7 +15,6 @@ const PUBLIC_ROUTES = [
   "/[locale]/about",
   "/[locale]/build-notes",
   "/[locale]/build-notes/[slug]",
-  "/[locale]/recruiter",
   "/[locale]/contact",
   "/[locale]/how-i-build",
 ];

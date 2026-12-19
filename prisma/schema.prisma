@@ -1,11 +1,9 @@
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["postgresqlExtensions"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider   = "postgresql"
-  extensions = [vector]
+  provider = "postgresql"
 }
 
 // ----------------------------------------------------------------------------
@@ -225,86 +223,6 @@ model Post {
   @@unique([locale, slug])
   @@index([translationGroupId])
   @@index([published, publishedAt])
-}
-
-// ----------------------------------------------------------------------------
-// RAG
-// ----------------------------------------------------------------------------
-
-enum AiDocumentSourceType {
-  project
-  post
-  profile
-  experience
-  faq
-  page
-}
-
-model AiDocument {
-  id         String               @id @default(cuid())
-  title      String
-  sourceType AiDocumentSourceType
-  sourceId   String?
-  /// Locale of the document content
-  locale     String
-  content    String
-  metadata   Json?
-  indexed    Boolean              @default(false)
-  createdAt  DateTime             @default(now())
-  updatedAt  DateTime             @updatedAt
-
-  chunks AiChunk[]
-
-  @@unique([sourceType, sourceId, locale])
-  @@index([indexed])
-}
-
-model AiChunk {
-  id         String                       @id @default(cuid())
-  documentId String
-  content    String
-  /// Vector dimension must match AI_EMBEDDING_DIMENSIONS (default 1536)
-  embedding  Unsupported("vector(1536)")?
-  metadata   Json?
-  locale     String
-  createdAt  DateTime                     @default(now())
-
-  document AiDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
-
-  @@index([documentId])
-  @@index([locale])
-}
-
-enum ChatRole {
-  user
-  assistant
-  system
-}
-
-model AiChatMessage {
-  id        String   @id @default(cuid())
-  sessionId String
-  role      ChatRole
-  content   String
-  ipHash    String?
-  locale    String?
-  createdAt DateTime @default(now())
-
-  feedback AiFeedback[]
-
-  @@index([sessionId, createdAt])
-}
-
-model AiFeedback {
-  id        String   @id @default(cuid())
-  messageId String
-  rating    Int
-  comment   String?
-  createdAt DateTime @default(now())
-
-  message AiChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
-
-  @@index([messageId])
 }
 
 // ----------------------------------------------------------------------------

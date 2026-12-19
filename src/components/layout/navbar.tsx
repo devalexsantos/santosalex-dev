@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Menu, X, Sparkles } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -25,7 +24,6 @@ const NAV_LINKS: NavLink[] = [
   { labelKey: "stack",         href: "/stack" },
   { labelKey: "howIBuild",     href: "/how-i-build" },
   { labelKey: "about",         href: "/about" },
-  { labelKey: "recruiterMode", href: "/recruiter" },
   { labelKey: "contact",       href: "/contact" },
 ];
 
@@ -84,16 +82,6 @@ export function Navbar() {
             <LocaleSwitcher />
           </div>
 
-          {/* AI CTA — desktop */}
-          <Button
-            size="sm"
-            className="hidden gap-1.5 bg-primary/90 text-white hover:bg-primary shadow-[0_0_20px_rgba(139,92,246,0.3)] hover:shadow-[0_0_28px_rgba(139,92,246,0.5)] transition-all duration-200 sm:flex"
-            onClick={() => window.dispatchEvent(new CustomEvent("portfolio-chat:open"))}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            {t("askAi")}
-          </Button>
-
           {/* Mobile hamburger */}
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger
@@ -149,17 +137,6 @@ export function Navbar() {
               {/* Sheet footer */}
               <div className="absolute bottom-0 left-0 right-0 border-t border-white/[0.07] p-4 space-y-3">
                 <LocaleSwitcher />
-                <Button
-                  size="sm"
-                  className="w-full gap-1.5 bg-primary/90 text-white"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    window.dispatchEvent(new CustomEvent("portfolio-chat:open"));
-                  }}
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {t("askAi")}
-                </Button>
               </div>
             </SheetContent>
           </Sheet>

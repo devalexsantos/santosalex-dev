@@ -117,16 +117,6 @@ export function HeroSection({
               </Button>
             </Link>
 
-            <Button
-              size="lg"
-              variant="outline"
-              className="gap-2 border-white/[0.12] bg-white/[0.03] text-foreground hover:bg-white/[0.07] hover:border-primary/30 transition-all duration-200"
-              onClick={() => window.dispatchEvent(new CustomEvent("portfolio-chat:open"))}
-            >
-              <Sparkles className="h-4 w-4 text-primary" />
-              {t("ctaChat")}
-            </Button>
-
             <Link href="/build-notes">
               <Button
                 size="lg"

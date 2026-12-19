@@ -22,7 +22,6 @@ function GithubIcon({ className }: { className?: string }) {
 }
 import { prisma } from "@/lib/prisma";
 import { routing } from "@/i18n/routing";
-import { Link } from "@/i18n/navigation";
 import {
   jsonLdScriptProps,
   softwareApplicationSchema,
@@ -32,7 +31,6 @@ import { GlowCard } from "@/components/ui/glow-card";
 import { StackBadge } from "@/components/ui/stack-badge";
 import { Badge } from "@/components/ui/badge";
 import { ProjectCard } from "@/components/ui/project-card";
-import { ProjectIntelligence } from "@/components/projects/project-intelligence";
 import { ProjectReadme } from "@/components/projects/project-readme";
 import { ProjectGallery } from "@/components/projects/project-gallery";
 import { cn } from "@/lib/utils";
@@ -523,14 +521,6 @@ export default async function ProjectDetailPage({
             <ProseText text={c.nextSteps} />
           </CaseSection>
         )}
-
-        {/* ── 15. Project Intelligence (Phase 5) ──────────────────────────── */}
-        <CaseSection title={t("sections.askAi", { projectTitle: project.title })}>
-          <ProjectIntelligence
-            projectId={project.id}
-            projectTitle={project.title}
-          />
-        </CaseSection>
 
       </div>
 

@@ -10,7 +10,6 @@ const STATIC_ROUTES = [
   { path: "/build-notes",  priority: 0.8,  changeFrequency: "weekly"  as const },
   { path: "/stack",        priority: 0.6,  changeFrequency: "monthly" as const },
   { path: "/how-i-build",  priority: 0.6,  changeFrequency: "monthly" as const },
-  { path: "/recruiter",    priority: 0.7,  changeFrequency: "monthly" as const },
   { path: "/contact",      priority: 0.5,  changeFrequency: "yearly"  as const },
 ];
 

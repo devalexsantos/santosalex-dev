@@ -258,12 +258,6 @@ export default async function AboutPage({
             >
               {t("ctaPrimary")}
             </Link>
-            <Link
-              href="/recruiter"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-6 py-2.5 text-sm font-medium text-foreground/80 transition-colors hover:border-white/[0.15] hover:bg-white/[0.06] hover:text-foreground"
-            >
-              {t("ctaSecondary")}
-            </Link>
           </div>
         </div>
       </section>

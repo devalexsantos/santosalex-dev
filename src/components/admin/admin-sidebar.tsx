@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, FolderKanban, FileText, Cpu, Database, MessagesSquare, LogOut, UserCircle } from "lucide-react";
+import { LayoutDashboard, FolderKanban, FileText, Cpu, LogOut, UserCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -11,8 +11,6 @@ const NAV_LINKS = [
   { href: "/admin/projects",     label: "Projetos",    icon: FolderKanban },
   { href: "/admin/posts",        label: "Posts",       icon: FileText },
   { href: "/admin/technologies", label: "Tecnologias", icon: Cpu },
-  { href: "/admin/ai-documents", label: "AI Documents",icon: Database },
-  { href: "/admin/chat-logs",    label: "Chat Logs",   icon: MessagesSquare },
 ];
 
 export function AdminSidebar() {

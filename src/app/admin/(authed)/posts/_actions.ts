@@ -5,8 +5,6 @@ import { revalidatePath } from "next/cache";
 import { requireAdminSession } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
 import { postSchema, type PostFormValues } from "@/lib/validators/post";
-import { translatePostFields } from "@/lib/ai/translate";
-import { syncPostToAiDocument, removeAiDocumentsForPost } from "@/lib/ai/sync";
 
 // ---------------------------------------------------------------------------
 // savePost — upsert both locale rows in a transaction
@@ -67,7 +65,6 @@ export async function savePost(rawData: PostFormValues): Promise<{ error?: strin
     }
   }
 
-  const savedPostIds: string[] = [];
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -82,7 +79,7 @@ export async function savePost(rawData: PostFormValues): Promise<{ error?: strin
         });
 
         if (existing) {
-          const updated = await tx.post.update({
+          await tx.post.update({
             where: { id: existing.id },
             data: {
               slug: version.slug,
@@ -101,9 +98,8 @@ export async function savePost(rawData: PostFormValues): Promise<{ error?: strin
               translationStatus: rowTranslationStatus,
             },
           });
-          savedPostIds.push(updated.id);
         } else {
-          const created = await tx.post.create({
+          await tx.post.create({
             data: {
               slug: version.slug,
               locale,
@@ -122,7 +118,6 @@ export async function savePost(rawData: PostFormValues): Promise<{ error?: strin
               translationStatus: rowTranslationStatus,
             },
           });
-          savedPostIds.push(created.id);
         }
       }
     });
@@ -132,15 +127,6 @@ export async function savePost(rawData: PostFormValues): Promise<{ error?: strin
       return { error: "Esse slug já está em uso para este locale." };
     }
     return { error: "Erro ao salvar post. Tente novamente." };
-  }
-
-  // Sync each saved post into the RAG mirror (handles unpublished → delete).
-  for (const id of savedPostIds) {
-    try {
-      await syncPostToAiDocument(id);
-    } catch (err) {
-      console.error("syncPostToAiDocument error:", err);
-    }
   }
 
   // Revalidate public pages in both locales
@@ -154,137 +140,6 @@ export async function savePost(rawData: PostFormValues): Promise<{ error?: strin
 }
 
 // ---------------------------------------------------------------------------
-// translatePostToEn — AI-assisted EN translation
-//
-// Design: Like translateProjectToEn, returns translated fields for client-side
-// prefill. Status is immediately committed to DB (translated). The form
-// still requires an explicit "Salvar" to persist final content.
-// EN row is never auto-published.
-// ---------------------------------------------------------------------------
-
-export type TranslatePostResult =
-  | {
-      ok: true;
-      enFields: {
-        slug: string;
-        title: string;
-        excerpt: string;
-        content: string;
-        seoTitle: string;
-        seoDescription: string;
-      };
-      translationStatus: "translated";
-    }
-  | { ok: false; error: string };
-
-export async function translatePostToEn(groupId: string): Promise<TranslatePostResult> {
-  await requireAdminSession();
-
-  const ptPost = await prisma.post.findFirst({
-    where: { translationGroupId: groupId, locale: "pt-BR" },
-  });
-
-  if (!ptPost) {
-    return { ok: false, error: "Post PT-BR não encontrado para este grupo." };
-  }
-
-  let translated;
-  try {
-    translated = await translatePostFields({
-      title: ptPost.title,
-      excerpt: ptPost.excerpt,
-      content: ptPost.content,
-      seoTitle: ptPost.seoTitle ?? undefined,
-      seoDescription: ptPost.seoDescription ?? undefined,
-    });
-  } catch (err) {
-    return {
-      ok: false,
-      error: err instanceof Error ? err.message : "Erro ao traduzir.",
-    };
-  }
-
-  // Derive EN slug from EN title (kebab-case, no accents)
-  const enSlug = translated.title
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
-
-  const enData = {
-    slug: enSlug,
-    title: translated.title,
-    excerpt: translated.excerpt,
-    content: translated.content,
-    seoTitle: translated.seoTitle ?? "",
-    seoDescription: translated.seoDescription ?? "",
-  };
-
-  // Upsert the EN row — never auto-published
-  const existingEn = await prisma.post.findFirst({
-    where: { translationGroupId: groupId, locale: "en" },
-  });
-
-  let enPostId: string;
-  if (existingEn) {
-    const updated = await prisma.post.update({
-      where: { id: existingEn.id },
-      data: {
-        slug: enData.slug,
-        title: enData.title,
-        excerpt: enData.excerpt,
-        content: enData.content,
-        seoTitle: enData.seoTitle || null,
-        seoDescription: enData.seoDescription || null,
-        translationStatus: "translated",
-        // published stays as-is — we never auto-publish
-      },
-    });
-    enPostId = updated.id;
-  } else {
-    const created = await prisma.post.create({
-      data: {
-        slug: enData.slug,
-        locale: "en",
-        translationGroupId: groupId,
-        title: enData.title,
-        excerpt: enData.excerpt,
-        content: enData.content,
-        seoTitle: enData.seoTitle || null,
-        seoDescription: enData.seoDescription || null,
-        category: ptPost.category,
-        tags: ptPost.tags,
-        published: false, // never auto-publish
-        publishedAt: null,
-        readingTime: ptPost.readingTime,
-        coverImage: ptPost.coverImage,
-        translationStatus: "translated",
-      },
-    });
-    enPostId = created.id;
-  }
-
-  // Sync the EN AiDocument (will no-op delete since published=false).
-  try {
-    await syncPostToAiDocument(enPostId);
-  } catch (err) {
-    console.error("syncPostToAiDocument error (after translate):", err);
-  }
-
-  // Revalidate
-  revalidatePath("/en/build-notes", "layout");
-  revalidatePath(`/en/build-notes/${enData.slug}`, "page");
-
-  return {
-    ok: true,
-    enFields: enData,
-    translationStatus: "translated",
-  };
-}
-
-// ---------------------------------------------------------------------------
 // deletePostGroup — deletes all locale versions for a translationGroupId
 // ---------------------------------------------------------------------------
 
@@ -293,11 +148,6 @@ export async function deletePostGroup(translationGroupId: string): Promise<{ err
 
   try {
     const posts = await prisma.post.findMany({ where: { translationGroupId } });
-
-    // Remove mirrored AiDocuments first (loose FK on sourceId)
-    for (const post of posts) {
-      await removeAiDocumentsForPost(post.id);
-    }
 
     await prisma.post.deleteMany({ where: { translationGroupId } });
 
