@@ -10,7 +10,7 @@ import { Markdown } from "@/components/content/markdown";
 import { NoteList } from "@/components/blog/note-row";
 import { PostLocaleSwitcher } from "@/components/blog/post-locale-switcher";
 import { TableOfContents } from "@/components/blog/table-of-contents";
-import { extractToc } from "@/lib/toc";
+import { extractToc, stripLeadingTitle } from "@/lib/toc";
 import { isoDate, toNoteRows } from "@/lib/posts";
 
 // ISR: 1 hour. Posts change less frequently than projects.
@@ -169,7 +169,8 @@ export default async function PostDetailPage({
   ]);
 
   const otherLocale = (routing.locales.find((l) => l !== locale) ?? "en") as Locale;
-  const toc = extractToc(post.content);
+  const body = stripLeadingTitle(post.content, post.title);
+  const toc = extractToc(body);
   const relatedRows = toNoteRows(related, {
     category: (c) => t(`filters.${c}`),
     minutes: (n) => t("minutesShort", { minutes: n }),
@@ -241,7 +242,7 @@ export default async function PostDetailPage({
           </header>
 
           {/* ── Body ─────────────────────────────────────────────── */}
-          <Markdown content={post.content} />
+          <Markdown content={body} />
 
           {/* ── Prev / next ──────────────────────────────────────── */}
           {(adjacent.older || adjacent.newer) && (

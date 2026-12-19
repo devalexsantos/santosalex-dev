@@ -429,5 +429,13 @@
     "label": "Tema",
     "noir": "Noir",
     "paper": "Paper"
+  },
+  "notFound": {
+    "path": "./página",
+    "error": "no such file or directory",
+    "title": "Página não encontrada",
+    "description": "O endereço pode ter mudado ou a página ainda é um rascunho.",
+    "home": "Voltar ao início",
+    "notes": "Ver notas"
   }
 }

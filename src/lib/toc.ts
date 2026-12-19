@@ -47,3 +47,14 @@ export function extractToc(markdown: string): TocItem[] {
   }
   return items;
 }
+
+/**
+ * Removes a leading `# Heading` when it repeats the page title, so articles
+ * whose markdown starts with their own title don't render it twice.
+ */
+export function stripLeadingTitle(markdown: string, title: string): string {
+  const match = markdown.match(/^\s*#\s+(.+?)\s*(?:\r?\n|$)/);
+  if (!match) return markdown;
+  if (slugifyHeading(plainHeadingText(match[1])) !== slugifyHeading(title)) return markdown;
+  return markdown.slice(match[0].length).replace(/^\s+/, "");
+}

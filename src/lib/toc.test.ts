@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractToc, slugifyHeading } from "./toc";
+import { extractToc, slugifyHeading, stripLeadingTitle } from "./toc";
 
 describe("slugifyHeading", () => {
   it("strips accents and punctuation", () => {
@@ -24,5 +24,14 @@ describe("extractToc", () => {
       { id: "why-postgres", text: "Why Postgres", level: 2 },
       { id: "the-index-trick", text: "The index trick", level: 3 },
     ]);
+  });
+});
+
+describe("stripLeadingTitle", () => {
+  it("drops a leading h1 that matches the title", () => {
+    expect(stripLeadingTitle("# Como pensei\n\n## A", "Como pensei")).toBe("## A");
+  });
+  it("keeps a leading h1 that differs from the title", () => {
+    expect(stripLeadingTitle("# Outro\n\ntexto", "Como pensei")).toBe("# Outro\n\ntexto");
   });
 });

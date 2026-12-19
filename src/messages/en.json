@@ -196,5 +196,13 @@
     "label": "Theme",
     "noir": "Noir",
     "paper": "Paper"
+  },
+  "notFound": {
+    "path": "./page",
+    "error": "no such file or directory",
+    "title": "Page not found",
+    "description": "The address may have changed, or the page is still a draft.",
+    "home": "Back home",
+    "notes": "Browse notes"
   }
 }
