@@ -204,5 +204,196 @@
     "description": "The address may have changed, or the page is still a draft.",
     "home": "Back home",
     "notes": "Browse notes"
+  },
+  "claudin": {
+    "metaTitle": "ClaudIn — where your Claude Code tokens went",
+    "metaDescription": "A free, open-source Claude Code plugin that reads your local history and shows where your tokens went and how to spend fewer, as a local HTML report.",
+    "eyebrow": "Open source · Claude Code plugin",
+    "meta": "v{version} · {license} · EN and PT-BR",
+    "tagline": "Claude did the work. ClaudIn shows where the tokens went, and how to spend fewer.",
+    "intro": "A plugin I built and maintain. It reads Claude Code's history on your computer and gives it back in plain words: how much of your usage you can save, how, and whether it worked.",
+    "ctaRepo": "View on GitHub",
+    "ctaInstall": "Install",
+    "ctaIssues": "Open an issue",
+    "disclaimer": "ClaudIn is an independent project. It is not made, endorsed or maintained by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC. The images on this page use made-up example data.",
+    "featured": {
+      "eyebrow": "Featured · open source",
+      "body": "A Claude Code plugin I built: it reads your local history and shows how much of your usage you can save, with concrete actions and a before-and-after measurement. No network, no account, no changes to your Claude folder.",
+      "cta": "Explore the project"
+    },
+    "stats": {
+      "network": {
+        "value": "0",
+        "label": "network calls"
+      },
+      "folder": {
+        "value": "0",
+        "label": "changes to your Claude folder"
+      },
+      "command": {
+        "value": "1",
+        "label": "command"
+      },
+      "languages": {
+        "value": "2",
+        "label": "languages"
+      }
+    },
+    "terminal": {
+      "sample": "example data",
+      "scope": "12/08 to 12/14 · all projects on this machine",
+      "tokens": "Token use",
+      "pace": "Pace",
+      "safety": "Safety",
+      "green": "GREEN",
+      "red": "RED",
+      "firstLabel": "Do first:",
+      "first": "Confirm before touching a server",
+      "last7": "Last 7 days: 80 AI requests",
+      "tokensTotal": "3.4 million tokens",
+      "aiHint": "For AI insights without asking:",
+      "report": "Report:"
+    },
+    "shots": {
+      "report": "The top of the ClaudIn report: you can save at least 32% of your usage with the action that saves the most, one conversation per task. Below, three ratings: Token use, Pace and Safety.",
+      "howItWorks": "Diagram of how ClaudIn works: your history goes in, a program counts on your computer, a report comes out. AI insights only run after your yes, on your own Claude."
+    },
+    "problem": {
+      "title": "The problem",
+      "p1": "The plan limit is close, the week isn't over, and nobody can tell you where the tokens went.",
+      "p2": "Claude Code writes everything down: every request, every conversation, every rule you clicked \"always allow\" on. It just doesn't write it for people to read, and it deletes the history after about 30 days.",
+      "p3": "ClaudIn reads that history on your computer and answers three questions: how much of my usage can I save, how, and did it work."
+    },
+    "features": {
+      "title": "What it shows",
+      "tokens": {
+        "title": "Where the tokens go",
+        "body": "How much of the weekly limit you've used and, at this pace, where the week ends. Usage split by what a program can measure: long conversations, cache rebuilt after a pause, helper agents.",
+        "alt": "The Token use page: 62% of the weekly limit used and, at this pace, the week reaches 96% before it resets."
+      },
+      "actions": {
+        "title": "Actions, as a share of your usage",
+        "body": "Each action says what was found, why it matters, what to do, the risk, how to undo it and how much it saves. The one that saves the most goes to the top. No dollars up front: the question is always \"how much does this save?\".",
+        "alt": "The Actions page: one conversation per task, low risk, estimated savings of at least 32% of usage."
+      },
+      "overTime": {
+        "title": "Did it work?",
+        "body": "Mark an action with /claudin done 1. The report marks that day with a dashed line and measures how much your usage per work day dropped. A daily summary is kept beyond the 30 days Claude Code keeps.",
+        "alt": "The over-time page: usage per work day drops from 367 thousand to 47 thousand tokens after the line that marks the action as done."
+      },
+      "pace": {
+        "title": "Your pace",
+        "body": "Which days you worked and how the time split between the AI thinking, commands running and you.",
+        "alt": "Your pace: 6 work days out of 7, with time split between AI thinking, commands running and you."
+      },
+      "safety": {
+        "title": "Safety, in plain words",
+        "body": "What the AI can do without asking, what it did that is hard to undo, and keys that showed up where they shouldn't. It shows the kind, file and line of a likely key, never the value. And it never says anything is safe.",
+        "alt": "The Safety page, rated red: a conversation with confirmations turned off and rules that allow whole programs without asking."
+      }
+    },
+    "how": {
+      "title": "How it works",
+      "caption": "the data path, with and without AI insights",
+      "steps": {
+        "read": {
+          "title": "It reads",
+          "body": "Claude Code's history and settings under ~/.claude/, on your computer. It never changes them."
+        },
+        "count": {
+          "title": "A program counts",
+          "body": "Tokens, share of usage, share of your plan's limit, conversations, risky settings. No number comes from an AI."
+        },
+        "write": {
+          "title": "It writes the report",
+          "body": "A self-contained HTML file in ~/.claudin/, opened in your browser. No server, no account, no network."
+        },
+        "ai": {
+          "title": "Optionally, your Claude comments",
+          "body": "First, a panel shows the days it will read and an estimate in tokens. With your yes, your own Claude adds short notes, marked \"written by AI\". The report works without them."
+        }
+      }
+    },
+    "decisions": {
+      "title": "Technical decisions",
+      "intro": "ClaudIn keeps a log of more than 60 recorded decisions, each with its reason. These are the ones that define the product.",
+      "why": "Why:",
+      "items": {
+        "deterministic": {
+          "title": "Every number comes from a program",
+          "what": "The AI names topics and writes explanations. It never counts, never rates and never estimates a gain.",
+          "why": "Measuring by asking the AI cost about 0.9 million tokens in a trial, and each answer counted differently."
+        },
+        "freeToMeasure": {
+          "title": "Measuring costs no tokens",
+          "what": "The command takes no AI turn, and Claude never reads its output.",
+          "why": "A product that teaches people to use fewer tokens cannot spend tokens to measure."
+        },
+        "noNetwork": {
+          "title": "Zero network calls",
+          "what": "A single file calls the model, and only the user's own, with consent. No data goes to any server of ours.",
+          "why": "A mod has no sandbox. Trust comes from promising little and proving it: a closed list of host calls, checked by a test."
+        },
+        "noRuntime": {
+          "title": "Runs inside Claude Code",
+          "what": "TypeScript shipped as is, with no bundler and no dependencies. Users need no Node and no terminal.",
+          "why": "Anyone who installs it can read the code, and Claude Code loads .ts directly."
+        },
+        "pureCore": {
+          "title": "Pure core, effects at the edge",
+          "what": "Only the app/ and io/ layers receive Claude Code's API object. Parsing, metrics, ratings and the report are pure functions.",
+          "why": "Claude Code's static analysis requires it, and a test enforces it. As a bonus, the core runs unchanged in Node for tests."
+        },
+        "readOnly": {
+          "title": "Read only",
+          "what": "ClaudIn doesn't apply actions: it shows the steps. It only writes to its own folder, ~/.claudin/.",
+          "why": "Changing permissions means changing a safety control. The promise is read only."
+        },
+        "worksWithoutAi": {
+          "title": "Works without AI",
+          "what": "Numbers first, AI later: the report opens at once and updates when the analyses finish. Everything the AI writes is marked and can be hidden.",
+          "why": "An organization may block the model, the limit may be near, and the AI makes mistakes."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy",
+      "intro": "Where does your data go? Nowhere. ClaudIn reads, counts and writes on your computer.",
+      "rows": {
+        "reads": {
+          "label": "Reads",
+          "body": "Claude Code's history and settings under ~/.claude/; the /insights texts, if any; in the current project, the git history and the names of .env files, to look for exposed keys."
+        },
+        "runs": {
+          "label": "Runs",
+          "body": "git, read-only commands only, and the command that opens the report in your browser."
+        },
+        "writes": {
+          "label": "Writes",
+          "body": "Only in ~/.claudin/: the report, a daily summary, your settings and, if you said yes, what the AI wrote."
+        },
+        "sends": {
+          "label": "Sends",
+          "body": "Nothing over the network. After your yes to AI insights, a cut excerpt, cleaned of keys and emails, goes to your own Claude, through Claude Code."
+        }
+      },
+      "verify": "You don't have to take anyone's word for it. Claude Code itself lists everything the plugin can call, and there is no network call on the list:"
+    },
+    "install": {
+      "title": "Install and use",
+      "intro": "In Claude Code, in two separate prompts:",
+      "after": "Then type /claudin. The first time, a panel asks for the language, and the report comes right after.",
+      "requirements": "Requires Claude Code 2.1.326 or newer. Install only from devalexsantos/claudin on GitHub."
+    },
+    "commands": {
+      "title": "Main commands",
+      "default": "report for the current folder's project, last 7 and 30 days",
+      "global": "report for all projects together",
+      "compare": "compares two months, two days or two date ranges of the same scope",
+      "done": "marks action 1 as done; the report starts measuring the savings",
+      "anon": "writes a copy without project names, to show someone",
+      "ai": "AI insights always, never, or delete what the AI wrote",
+      "config": "language, scope, default period and the AI insights question"
+    }
   }
 }

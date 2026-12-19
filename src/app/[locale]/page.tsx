@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { HeroSection } from "@/components/home/hero-section";
+import { FeaturedClaudin } from "@/components/home/featured-claudin";
 import { SectionHeader } from "@/components/ui/section-header";
 import { ProjectCard } from "@/components/ui/project-card";
 import type { StackBadgeCategory } from "@/components/ui/stack-badge";
@@ -80,28 +81,32 @@ export default async function HomePage({
         latestNoteSlugs={posts.slice(0, 3).map((p) => p.slug)}
       />
 
+      <FeaturedClaudin />
+
       {/* 01 / Latest notes */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-        <SectionHeader
-          index="01"
-          eyebrow={t("notesEyebrow")}
-          title={t("notesTitle")}
-          description={t("notesDescription")}
-          className="mb-10"
-          aside={
-            <Link href="/build-notes" className={viewAllClass}>
-              {t("viewAllNotes")}
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          }
-        />
-        {noteRows.length > 0 ? (
-          <NoteList notes={noteRows} />
-        ) : (
-          <p className="rounded-md border border-dashed border-border py-12 text-center font-mono text-sm text-muted-foreground">
-            {tNotes("empty")}
-          </p>
-        )}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+          <SectionHeader
+            index="01"
+            eyebrow={t("notesEyebrow")}
+            title={t("notesTitle")}
+            description={t("notesDescription")}
+            className="mb-10"
+            aside={
+              <Link href="/build-notes" className={viewAllClass}>
+                {t("viewAllNotes")}
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+            }
+          />
+          {noteRows.length > 0 ? (
+            <NoteList notes={noteRows} />
+          ) : (
+            <p className="rounded-md border border-dashed border-border py-12 text-center font-mono text-sm text-muted-foreground">
+              {tNotes("empty")}
+            </p>
+          )}
+        </div>
       </section>
 
       {/* 02 / Selected projects */}

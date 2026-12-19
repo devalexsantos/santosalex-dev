@@ -28,6 +28,9 @@ export async function Footer() {
               {t(labelKey)}
             </Link>
           ))}
+          <Link href="/claudin" className={linkClass}>
+            ClaudIn
+          </Link>
           <a href={SITE_LINKS.github} target="_blank" rel="noopener noreferrer" className={linkClass}>
             GitHub
           </a>
