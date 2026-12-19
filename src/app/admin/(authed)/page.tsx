@@ -28,9 +28,9 @@ export default async function AdminDashboardPage() {
       value: projectCount,
       href: "/admin/projects",
       icon: FolderKanban,
-      color: "text-violet-400",
-      bg: "bg-violet-500/10",
-      border: "border-violet-500/20",
+      color: "text-primary",
+      bg: "bg-primary/10",
+      border: "border-primary/20",
     },
     {
       label: "Posts publicados",
@@ -99,13 +99,13 @@ export default async function AdminDashboardPage() {
         <div className="flex flex-wrap gap-3">
           <Link
             href="/admin/projects/new"
-            className="rounded-lg border border-white/[0.07] bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-white/70 transition-colors hover:border-violet-500/25 hover:bg-violet-500/5 hover:text-white"
+            className="rounded-lg border border-white/[0.07] bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-white/70 transition-colors hover:border-primary/25 hover:bg-primary/5 hover:text-white"
           >
             + Novo projeto
           </Link>
           <Link
             href="/admin/posts/new"
-            className="rounded-lg border border-white/[0.07] bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-white/70 transition-colors hover:border-violet-500/25 hover:bg-violet-500/5 hover:text-white"
+            className="rounded-lg border border-white/[0.07] bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-white/70 transition-colors hover:border-primary/25 hover:bg-primary/5 hover:text-white"
           >
             + Novo post
           </Link>

@@ -1,19 +1,47 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { useTheme } from "next-themes";
 
 interface MermaidBlockProps {
   code: string;
 }
 
+/** Reads the active theme tokens so diagrams follow Noir / Paper. */
+function readTokens() {
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+  return {
+    background: "transparent",
+    primaryColor: v("--card"),
+    primaryTextColor: v("--foreground"),
+    primaryBorderColor: v("--border"),
+    secondaryColor: v("--popover"),
+    tertiaryColor: v("--background"),
+    lineColor: v("--muted-foreground"),
+    textColor: v("--foreground"),
+    noteBkgColor: v("--popover"),
+    noteTextColor: v("--foreground"),
+    noteBorderColor: v("--primary"),
+    actorBkg: v("--card"),
+    actorBorder: v("--primary"),
+    actorTextColor: v("--foreground"),
+    signalColor: v("--muted-foreground"),
+    signalTextColor: v("--foreground"),
+    clusterBkg: v("--background"),
+    clusterBorder: v("--border"),
+    edgeLabelBackground: v("--background"),
+  };
+}
+
 /**
- * Renders a Mermaid diagram on the client. The `mermaid` library is loaded
- * lazily via dynamic import so pages without diagrams don't pay the bundle
- * cost. On parse error we fall back to the raw code so the page never breaks.
+ * Renders a Mermaid diagram on the client. `mermaid` is loaded lazily so pages
+ * without diagrams don't pay the bundle cost. Re-renders when the theme
+ * changes. On parse error we fall back to the raw code so the page never breaks.
  */
 export function MermaidBlock({ code }: MermaidBlockProps) {
-  const id = useId().replace(/:/g, "");
-  const containerRef = useRef<HTMLDivElement>(null);
+  const id = useId().replace(/[:«»]/g, "");
+  const { resolvedTheme } = useTheme();
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,26 +49,19 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
     let cancelled = false;
     (async () => {
       try {
-        const mod = await import("mermaid");
-        const mermaid = mod.default;
+        const mermaid = (await import("mermaid")).default;
         mermaid.initialize({
           startOnLoad: false,
-          theme: "dark",
+          theme: "base",
           securityLevel: "strict",
-          fontFamily:
-            'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-          themeVariables: {
-            background: "transparent",
-            primaryColor: "#1f1f2e",
-            primaryTextColor: "#e5e5ee",
-            primaryBorderColor: "#3a3a4e",
-            lineColor: "#6366f1",
-            secondaryColor: "#27273a",
-            tertiaryColor: "#1a1a26",
-          },
+          fontFamily: "var(--font-geist-mono), ui-monospace, monospace",
+          themeVariables: readTokens(),
         });
-        const result = await mermaid.render(`mermaid-${id}`, code.trim());
-        if (!cancelled) setSvg(result.svg);
+        const result = await mermaid.render(`mermaid-${id}-${resolvedTheme ?? "x"}`, code.trim());
+        if (!cancelled) {
+          setSvg(result.svg);
+          setError(null);
+        }
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Mermaid render failed");
@@ -51,27 +72,26 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
     return () => {
       cancelled = true;
     };
-  }, [code, id]);
+  }, [code, id, resolvedTheme]);
 
   if (error) {
     return (
-      <pre className="my-6 overflow-x-auto rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-4 text-[12px] font-mono text-amber-200/80">
+      <pre className="my-8 overflow-x-auto rounded-md border border-border bg-card p-4 font-mono text-[12px] text-muted-foreground">
         <code>{code}</code>
       </pre>
     );
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="my-6 overflow-x-auto rounded-xl border border-white/[0.07] bg-white/[0.02] p-6 [&_svg]:mx-auto [&_svg]:max-w-full [&_svg]:h-auto"
+    <figure
+      className="my-8 overflow-x-auto rounded-md border border-border bg-card p-6 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
       dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
     >
       {svg ? null : (
-        <div className="flex items-center justify-center py-8 text-xs text-muted-foreground/50">
-          Renderizando diagrama…
+        <div className="flex items-center justify-center py-8 font-mono text-xs text-faint">
+          rendering diagram…
         </div>
       )}
-    </div>
+    </figure>
   );
 }

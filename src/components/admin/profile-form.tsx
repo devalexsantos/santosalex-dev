@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils";
 // ---------------------------------------------------------------------------
 
 const inputClass =
-  "border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-violet-500/50";
+  "border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-primary/50";
 
 const textareaClass = cn(inputClass, "min-h-[120px] resize-y");
 
@@ -235,7 +235,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
             <TabsTrigger
               key={value}
               value={value}
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-white/50 data-active:bg-violet-500/15 data-active:text-violet-300"
+              className="rounded-lg px-3 py-1.5 text-xs font-medium text-white/50 data-active:bg-primary/15 data-active:text-primary"
             >
               {label}
             </TabsTrigger>
@@ -337,7 +337,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                   order: expFields.length,
                 })
               }
-              className="border-white/[0.08] bg-transparent text-white/50 hover:border-violet-500/30 hover:text-violet-300"
+              className="border-white/[0.08] bg-transparent text-white/50 hover:border-primary/30 hover:text-primary"
             >
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Adicionar experiência
@@ -432,7 +432,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                   order: roleFields.length,
                 })
               }
-              className="border-white/[0.08] bg-transparent text-white/50 hover:border-violet-500/30 hover:text-violet-300"
+              className="border-white/[0.08] bg-transparent text-white/50 hover:border-primary/30 hover:text-primary"
             >
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Adicionar tipo de vaga
@@ -525,7 +525,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                   order: faqFields.length,
                 })
               }
-              className="border-white/[0.08] bg-transparent text-white/50 hover:border-violet-500/30 hover:text-violet-300"
+              className="border-white/[0.08] bg-transparent text-white/50 hover:border-primary/30 hover:text-primary"
             >
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Adicionar FAQ
@@ -686,7 +686,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
       </Tabs>
 
       {/* ── Sticky save bar ── */}
-      <div className="sticky bottom-0 z-10 -mx-1 border-t border-white/[0.06] bg-[#080810]/95 px-1 py-4 backdrop-blur-sm">
+      <div className="sticky bottom-0 z-10 -mx-1 border-t border-white/[0.06] bg-card/95 px-1 py-4 backdrop-blur-sm">
         <div className="flex items-center justify-between">
           <p className="text-[11px] text-white/30">
             Alterações no perfil aparecem no site após salvar.
@@ -694,7 +694,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
           <Button
             type="submit"
             disabled={isPending}
-            className="gap-2 bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-60"
+            className="gap-2 bg-primary text-primary-foreground hover:bg-primary/85 disabled:opacity-60"
           >
             {isPending ? "Salvando..." : "Salvar"}
           </Button>

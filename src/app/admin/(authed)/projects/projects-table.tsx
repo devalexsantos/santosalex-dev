@@ -143,7 +143,7 @@ export function ProjectsTable({ projects }: { projects: Project[] }) {
                       </a>
                       <Link
                         href={`/admin/projects/${project.id}`}
-                        className="rounded p-1.5 text-white/30 transition-colors hover:text-violet-400"
+                        className="rounded p-1.5 text-white/30 transition-colors hover:text-primary"
                         title="Editar"
                       >
                         <Pencil className="h-3.5 w-3.5" />

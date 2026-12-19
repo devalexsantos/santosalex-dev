@@ -1,57 +1,61 @@
 import { cn } from "@/lib/utils";
-import { GradientText } from "./gradient-text";
 
 interface SectionHeaderProps {
+  /** Mono uppercase label above the title, e.g. "Latest notes". */
   eyebrow?: string;
+  /** Optional ordinal rendered before the eyebrow, e.g. "01" → "01 / LATEST NOTES". */
+  index?: string;
   title: string;
   description?: string;
   align?: "start" | "center";
   className?: string;
-  /** Use gradient text for the title */
-  titleGradient?: boolean;
-  /** Heading level for the title. Pass "h1" on the top-level header of a
-   *  page that lacks an explicit h1; defaults to "h2" for inner sections. */
+  /** Heading level. Use "h1" on a page's top-level header. */
   as?: "h1" | "h2";
+  /** Right-aligned slot (counters, search, links). */
+  aside?: React.ReactNode;
 }
 
 export function SectionHeader({
   eyebrow,
+  index,
   title,
   description,
-  align = "center",
+  align = "start",
   className,
-  titleGradient = false,
   as = "h2",
+  aside,
 }: SectionHeaderProps) {
   const HeadingTag = as;
   return (
     <div
       className={cn(
-        "flex flex-col gap-3",
-        align === "center" && "items-center text-center",
-        align === "start" && "items-start text-left",
+        "flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between",
+        align === "center" && "items-center text-center sm:flex-col sm:items-center",
         className,
       )}
     >
-      {eyebrow && (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
-          {eyebrow}
-        </span>
-      )}
-      <HeadingTag className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-        {titleGradient ? <GradientText>{title}</GradientText> : title}
-      </HeadingTag>
-      {description && (
-        <p
+      <div className={cn("flex flex-col gap-2", align === "center" && "items-center")}>
+        {eyebrow && (
+          <span className="eyebrow">
+            {index && <span className="text-faint">{index} / </span>}
+            {eyebrow}
+          </span>
+        )}
+        <HeadingTag
           className={cn(
-            "text-base text-muted-foreground sm:text-lg",
-            align === "center" && "max-w-2xl",
-            align === "start" && "max-w-xl",
+            "font-heading font-normal leading-[1.1] tracking-tight text-foreground",
+            as === "h1" ? "text-4xl sm:text-5xl" : "text-3xl sm:text-4xl",
           )}
         >
-          {description}
-        </p>
-      )}
+          {title}
+        </HeadingTag>
+        {description && (
+          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+            {description}
+          </p>
+        )}
+      </div>
+      {aside && <div className="shrink-0">{aside}</div>}
     </div>
   );
 }

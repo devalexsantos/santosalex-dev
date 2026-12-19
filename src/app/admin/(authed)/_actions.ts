@@ -5,18 +5,15 @@ import { requireAdminSession } from "@/lib/auth/admin-session";
 
 // Public routes expressed as ROUTE TEMPLATES (with the `[locale]` dynamic
 // segment). Passing the bracketed template + "page" scope revalidates every
-// resolved instance (/pt-BR/stack AND /en/stack), which the resolved-value
-// form (/pt-BR/stack) does not reliably do for dynamic segments.
+// resolved instance (/pt-BR/about AND /en/about), which the resolved-value
+// form (/pt-BR/about) does not reliably do for dynamic segments.
 const PUBLIC_ROUTES = [
   "/[locale]",
   "/[locale]/projects",
   "/[locale]/projects/[slug]",
-  "/[locale]/stack",
   "/[locale]/about",
   "/[locale]/build-notes",
   "/[locale]/build-notes/[slug]",
-  "/[locale]/contact",
-  "/[locale]/how-i-build",
 ];
 
 /**

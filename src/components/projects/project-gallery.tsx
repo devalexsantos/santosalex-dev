@@ -53,7 +53,7 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
         {images.map((img, i) => (
           <figure
             key={img.id}
-            className="overflow-hidden rounded-2xl border border-white/[0.07]"
+            className="overflow-hidden rounded-md border border-border bg-card"
           >
             <button
               type="button"
@@ -67,11 +67,11 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
                 fill
                 sizes="(min-width: 640px) 50vw, 100vw"
                 loading="lazy"
-                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                className="object-cover transition-transform duration-300 group-hover:opacity-90"
               />
             </button>
             {img.caption && (
-              <figcaption className="px-3 py-2 text-xs text-muted-foreground">
+              <figcaption className="border-t border-border px-3 py-2 font-mono text-[0.6875rem] text-muted-foreground">
                 {img.caption}
               </figcaption>
             )}
@@ -86,7 +86,7 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
         }}
       >
         <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+          <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/90 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
           <Dialog.Popup className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 outline-none sm:p-8">
             {current && (
               <>

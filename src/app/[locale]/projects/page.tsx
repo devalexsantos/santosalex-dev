@@ -124,19 +124,21 @@ export default async function ProjectsPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-      {/* Hero */}
       <SectionHeader
         as="h1"
         eyebrow={t("eyebrow")}
         title={t("title")}
         description={t("description")}
-        align="center"
-        titleGradient
-        className="mb-12"
+        className="mb-10"
+        aside={
+          <span className="rounded-sm border border-border px-2.5 py-1 font-mono text-xs text-muted-foreground">
+            {t("count", { count: filtered.length })}
+          </span>
+        }
       />
 
       {/* Filter chips — wrapped in Suspense because they read searchParams client-side */}
-      <div className="mb-10 flex justify-center">
+      <div className="mb-10">
         <Suspense fallback={null}>
           <CategoryFilter options={filterOptions} paramName="category" />
         </Suspense>
@@ -144,11 +146,11 @@ export default async function ProjectsPage({
 
       {/* Grid */}
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
-          <p className="text-lg font-medium text-muted-foreground">{t("empty")}</p>
-        </div>
+        <p className="rounded-md border border-dashed border-border py-16 text-center font-mono text-sm text-muted-foreground">
+          {t("empty")}
+        </p>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((project) => (
             <ProjectCard key={project.id} {...project} />
           ))}

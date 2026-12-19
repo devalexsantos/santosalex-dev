@@ -16,6 +16,11 @@ interface LocaleSwitcherProps {
   pathnameOverrides?: Partial<Record<Locale, string | null>>;
 }
 
+/** Persists the locale preference in the cookie next-intl reads. */
+function persistLocale(nextLocale: Locale) {
+  document.cookie = `NEXT_LOCALE=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
+}
+
 export function LocaleSwitcher({ pathnameOverrides }: LocaleSwitcherProps = {}) {
   const locale = useLocale();
   const router = useRouter();
@@ -30,8 +35,7 @@ export function LocaleSwitcher({ pathnameOverrides }: LocaleSwitcherProps = {}) 
   function switchLocale(nextLocale: Locale) {
     if (nextLocale === locale) return;
 
-    // Persist preference in cookie that next-intl reads
-    document.cookie = `NEXT_LOCALE=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
+    persistLocale(nextLocale);
 
     const override = pathnameOverrides?.[nextLocale];
 
@@ -47,7 +51,7 @@ export function LocaleSwitcher({ pathnameOverrides }: LocaleSwitcherProps = {}) 
 
   return (
     <div
-      className="flex items-center rounded-full border border-white/10 bg-white/[0.04] p-0.5"
+      className="inline-flex items-center gap-0.5 rounded-md border border-border p-0.5 font-mono text-[0.6875rem]"
       role="group"
       aria-label="Language switcher"
     >
@@ -65,10 +69,11 @@ export function LocaleSwitcher({ pathnameOverrides }: LocaleSwitcherProps = {}) 
             aria-label={`Switch to ${loc === "pt-BR" ? "Portuguese" : "English"}`}
             aria-pressed={isActive}
             className={cn(
-              "min-w-[36px] rounded-full px-2.5 py-1 text-xs font-semibold transition-all duration-200",
+              "min-w-[32px] rounded-sm border px-2 py-1 transition-colors",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
               isActive
-                ? "bg-primary text-white shadow-sm shadow-primary/30"
-                : "text-muted-foreground hover:text-foreground",
+                ? "border-primary/60 text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground",
               isDisabled && "cursor-not-allowed opacity-40",
             )}
           >

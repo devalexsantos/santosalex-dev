@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Geist_Mono } from "next/font/google";
+import { Newsreader, Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -12,13 +12,19 @@ import {
 } from "@/lib/structured-data";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { ThemeProvider } from "@/components/layout/theme-provider";
 import "../globals.css";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin", "latin-ext"],
-  weight: ["300", "400", "500", "600", "700", "800"],
   style: ["normal", "italic"],
+  display: "swap",
+});
+
+const geist = Geist({
+  variable: "--font-geist",
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
@@ -76,7 +82,7 @@ export default async function LocaleLayout({
   const tCommon = await getTranslations({ locale, namespace: "common" });
   const person = personSchema({
     name: tCommon("siteName"),
-    jobTitle: locale === "pt-BR" ? "Desenvolvedor Fullstack" : "Fullstack Developer",
+    jobTitle: locale === "pt-BR" ? "Desenvolvedor Full Stack Sênior" : "Senior Full Stack Developer",
     description: tCommon("tagline"),
     locale,
   });
@@ -85,16 +91,19 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`dark ${poppins.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${newsreader.variable} ${geist.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <script {...jsonLdScriptProps(person)} />
         <script {...jsonLdScriptProps(website)} />
-        <NextIntlClientProvider>
-          <Navbar />
-          <main className="relative flex-1 pt-16">{children}</main>
-          <Footer />
-        </NextIntlClientProvider>
+        <ThemeProvider>
+          <NextIntlClientProvider>
+            <Navbar />
+            <main className="relative flex-1 pt-14">{children}</main>
+            <Footer />
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -52,7 +52,7 @@ function FieldRow({
 }
 
 const inputClass =
-  "border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-violet-500/50";
+  "border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-primary/50";
 const textareaClass = cn(inputClass, "min-h-[120px] resize-y");
 const bigTextareaClass = cn(
   inputClass,
@@ -179,7 +179,7 @@ export function PostForm({ defaultValues }: PostFormProps) {
             <TabsTrigger
               key={value}
               value={value}
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-white/50 data-active:bg-violet-500/15 data-active:text-violet-300"
+              className="rounded-lg px-3 py-1.5 text-xs font-medium text-white/50 data-active:bg-primary/15 data-active:text-primary"
             >
               {label}
             </TabsTrigger>
@@ -269,7 +269,7 @@ export function PostForm({ defaultValues }: PostFormProps) {
                     <Switch
                       checked={field.value}
                       onCheckedChange={field.onChange}
-                      className="data-[state=checked]:bg-violet-600"
+                      className="data-[state=checked]:bg-primary"
                     />
                   )}
                 />
@@ -480,7 +480,7 @@ export function PostForm({ defaultValues }: PostFormProps) {
         <Button
           type="submit"
           disabled={isPending}
-          className="bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-60"
+          className="bg-primary text-primary-foreground hover:bg-primary/85 disabled:opacity-60"
         >
           {isPending ? "Salvando..." : "Salvar"}
         </Button>

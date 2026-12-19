@@ -2,38 +2,20 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ExternalLink, Sparkles } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import { routing } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
+import { jsonLdScriptProps, softwareApplicationSchema } from "@/lib/structured-data";
+import { buttonVariants } from "@/components/ui/button";
+import { ProjectCard } from "@/components/ui/project-card";
+import { Markdown } from "@/components/content/markdown";
+import { IconGithub } from "@/components/brand/social-icons";
+import { ProjectGallery } from "@/components/projects/project-gallery";
+import { cn } from "@/lib/utils";
 
 // ISR: 10 minutes. Project saves call revalidatePath for this slug.
 export const revalidate = 600;
-
-// Inline SVG for GitHub — lucide-react v1 removed social icons
-function GithubIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-    </svg>
-  );
-}
-import { prisma } from "@/lib/prisma";
-import { routing } from "@/i18n/routing";
-import {
-  jsonLdScriptProps,
-  softwareApplicationSchema,
-} from "@/lib/structured-data";
-import { SectionHeader } from "@/components/ui/section-header";
-import { GlowCard } from "@/components/ui/glow-card";
-import { StackBadge } from "@/components/ui/stack-badge";
-import { Badge } from "@/components/ui/badge";
-import { ProjectCard } from "@/components/ui/project-card";
-import { ProjectReadme } from "@/components/projects/project-readme";
-import { ProjectGallery } from "@/components/projects/project-gallery";
-import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -136,70 +118,49 @@ async function getRelatedProjects(currentSlug: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Visual config (mirrors project-card status config)
+// Presentation helpers
 // ---------------------------------------------------------------------------
 
-const statusConfig: Record<ProjectStatus, { label: string; className: string }> = {
-  draft:       { label: "Draft",       className: "border-white/15 text-muted-foreground" },
-  in_progress: { label: "In Progress", className: "border-amber-500/30 text-amber-400 bg-amber-500/10" },
-  shipped:     { label: "Shipped",     className: "border-emerald-500/30 text-emerald-400 bg-emerald-500/10" },
-  archived:    { label: "Archived",    className: "border-white/15 text-muted-foreground" },
+const STATUS_LABEL: Record<ProjectStatus, string> = {
+  draft: "draft",
+  in_progress: "wip",
+  shipped: "shipped",
+  archived: "archived",
 };
 
-const categoryLabels: Record<ProjectCategory, string> = {
-  saas:       "SaaS",
-  ai:         "AI",
-  frontend:   "Frontend",
-  fullstack:  "Fullstack",
+const CATEGORY_LABEL: Record<ProjectCategory, string> = {
+  saas: "SaaS",
+  ai: "AI",
+  frontend: "Frontend",
+  fullstack: "Fullstack",
   automation: "Automation",
-  infra:      "Infra",
+  infra: "Infra",
   experiment: "Experiment",
 };
 
-// ---------------------------------------------------------------------------
-// Small prose component — renders plain strings as styled paragraphs.
-// No markdown library needed for project content (all plain text).
-// ---------------------------------------------------------------------------
-
-function ProseText({ text, className }: { text: string; className?: string }) {
-  // Split on double newlines to create paragraphs
-  const paragraphs = text.split(/\n{2,}/).filter(Boolean);
-  return (
-    <div className={cn("space-y-4", className)}>
-      {paragraphs.map((para, i) => (
-        <p
-          key={i}
-          className="text-[15px] leading-relaxed text-muted-foreground"
-        >
-          {para.trim()}
-        </p>
-      ))}
-    </div>
-  );
+function pick(field: unknown, locale: string): string {
+  const f = (field ?? {}) as BilingualJson;
+  return f[locale] ?? f["pt-BR"] ?? "";
 }
 
-// ---------------------------------------------------------------------------
-// Section wrapper — renders heading + children only when there is content
-// ---------------------------------------------------------------------------
-
+/** Numbered case-study section: "01 / PROBLEM". */
 function CaseSection({
+  index,
+  id,
   title,
   children,
-  className,
 }: {
+  index: number;
+  id: string;
   title: string;
   children: React.ReactNode;
-  className?: string;
 }) {
   return (
-    <section className={cn("scroll-mt-20", className)}>
-      <div className="mb-5 flex items-center gap-3">
-        <div className="h-px flex-1 bg-white/[0.06]" />
-        <h2 className="shrink-0 text-xs font-semibold uppercase tracking-widest text-primary/70">
-          {title}
-        </h2>
-        <div className="h-px flex-1 bg-white/[0.06]" />
-      </div>
+    <section id={id} className="border-t border-border pt-10">
+      <h2 className="eyebrow mb-6">
+        <span className="text-faint">{String(index).padStart(2, "0")} / </span>
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -219,24 +180,16 @@ export default async function ProjectDetailPage({
 
   const t = await getTranslations({ locale, namespace: "caseStudy" });
 
-  const [project, relatedProjects] = await Promise.all([
-    getProject(slug),
-    getRelatedProjects(slug),
-  ]);
-
+  const [project, relatedProjects] = await Promise.all([getProject(slug), getRelatedProjects(slug)]);
   if (!project) notFound();
 
   const content = (project.content as Record<string, LocaleContent> | null) ?? {};
   const c: LocaleContent = content[locale] ?? content["pt-BR"] ?? {};
-
-  const statusStyle = statusConfig[project.status as ProjectStatus];
   const projectCategories = project.categories as ProjectCategory[];
 
-  // Determine if we should render AI section:
-  // - project is tagged "ai", OR
-  // - project has any tech with category "ai"
-  const hasAiStack = project.stack.some((s) => s.technology.category === "ai");
-  const showAiSection = projectCategories.includes("ai") || hasAiStack;
+  const architecture = pick(project.architecture, locale);
+  const challenges = pick(project.challenges, locale);
+  const readme = pick(project.readme, locale);
 
   const ldData = softwareApplicationSchema({
     name: project.title,
@@ -250,290 +203,189 @@ export default async function ProjectDetailPage({
     year: project.year,
   });
 
+  // Ordered case-study sections; empty ones are skipped and the rest are
+  // numbered sequentially.
+  const sections: Array<{ id: string; title: string; node: React.ReactNode } | null> = [
+    c.fullDescription
+      ? { id: "overview", title: t("sections.overview"), node: <Markdown content={c.fullDescription} variant="embedded" /> }
+      : null,
+    c.problem
+      ? { id: "problem", title: t("sections.problem"), node: <Markdown content={c.problem} variant="embedded" /> }
+      : null,
+    c.hypothesis
+      ? {
+          id: "hypothesis",
+          title: t("sections.hypothesis"),
+          node: (
+            <div className="border-l-2 border-primary pl-6">
+              <Markdown content={c.hypothesis} variant="embedded" />
+            </div>
+          ),
+        }
+      : null,
+    c.targetAudience
+      ? { id: "audience", title: t("sections.targetAudience"), node: <Markdown content={c.targetAudience} variant="embedded" /> }
+      : null,
+    project.images.length > 0
+      ? { id: "gallery", title: t("sections.gallery"), node: <ProjectGallery images={project.images} projectTitle={project.title} /> }
+      : null,
+    architecture
+      ? { id: "architecture", title: t("sections.architecture"), node: <Markdown content={architecture} variant="embedded" /> }
+      : null,
+    c.technicalDecisions || project.decisions.length > 0
+      ? {
+          id: "decisions",
+          title: t("sections.decisions"),
+          node: (
+            <div className="space-y-8">
+              {c.technicalDecisions && <Markdown content={c.technicalDecisions} variant="embedded" />}
+              {project.decisions.length > 0 && (
+                <ol className="divide-y divide-border rounded-md border border-border">
+                  {project.decisions.map((d, i) => (
+                    <li key={d.id} className="grid gap-2 p-5 sm:grid-cols-[2.5rem_1fr]">
+                      <span className="font-mono text-xs text-faint">{String(i + 1).padStart(2, "0")}</span>
+                      <div>
+                        <h3 className="font-mono text-sm font-medium text-foreground">{pick(d.title, locale)}</h3>
+                        <p className="mt-1 font-mono text-xs text-primary">{pick(d.reason, locale)}</p>
+                        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{pick(d.description, locale)}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          ),
+        }
+      : null,
+    project.features.length > 0
+      ? {
+          id: "features",
+          title: t("sections.features"),
+          node: (
+            <ul className="grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2">
+              {project.features.map((f) => (
+                <li key={f.id} className="bg-background p-5">
+                  <h3 className="font-mono text-sm font-medium text-foreground">{pick(f.title, locale)}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{pick(f.description, locale)}</p>
+                </li>
+              ))}
+            </ul>
+          ),
+        }
+      : null,
+    challenges
+      ? { id: "challenges", title: t("sections.challenges"), node: <Markdown content={challenges} variant="embedded" /> }
+      : null,
+    readme
+      ? { id: "readme", title: t("sections.readme"), node: <Markdown content={readme} variant="embedded" /> }
+      : null,
+    c.learnings
+      ? { id: "learnings", title: t("sections.learnings"), node: <Markdown content={c.learnings} variant="embedded" /> }
+      : null,
+    c.nextSteps
+      ? { id: "next-steps", title: t("sections.nextSteps"), node: <Markdown content={c.nextSteps} variant="embedded" /> }
+      : null,
+  ];
+  const visibleSections = sections.filter((s): s is NonNullable<typeof s> => s !== null);
+
+  const meta = [
+    projectCategories.map((cat) => CATEGORY_LABEL[cat] ?? cat).join(" / "),
+    project.year,
+  ].filter(Boolean);
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
+    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
       <script {...jsonLdScriptProps(ldData)} />
 
-      {/* ── 1. Hero ──────────────────────────────────────────────────────── */}
-      <header className="mb-16">
-        {/* Cover placeholder — gradient block with initials when no coverImage */}
-        {project.coverImage ? (
-          <div className="relative mb-8 h-56 overflow-hidden rounded-2xl border border-white/[0.07] sm:h-72">
+      <Link
+        href="/projects"
+        className="mb-10 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        {t("backToProjects")}
+      </Link>
+
+      <div className="max-w-[68ch]">
+        {/* ── Header ──────────────────────────────────────────────── */}
+        <header className="mb-14">
+          <p className="mb-6 font-mono text-xs uppercase tracking-wider text-faint">
+            {meta.join(" · ")}
+            <span className={cn("ml-3", project.status === "shipped" ? "text-ok" : "text-faint")}>
+              ● {STATUS_LABEL[project.status as ProjectStatus]}
+            </span>
+          </p>
+
+          <h1 className="font-heading text-4xl font-normal leading-[1.1] tracking-tight text-foreground sm:text-5xl">
+            {project.title}
+          </h1>
+
+          <p className="mt-6 text-lg leading-relaxed text-muted-foreground">{project.shortDescription}</p>
+
+          {(project.demoUrl || project.githubUrl) && (
+            <div className="mt-8 flex flex-wrap gap-3">
+              {project.demoUrl && (
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonVariants({ size: "lg" })}
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  {t("sections.viewDemo")}
+                </a>
+              )}
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonVariants({ size: "lg", variant: "outline" })}
+                >
+                  <IconGithub className="h-4 w-4" />
+                  {t("sections.viewSource")}
+                </a>
+              )}
+            </div>
+          )}
+
+          {project.stack.length > 0 && (
+            <dl className="mt-10 border-t border-border pt-6 font-mono text-xs">
+              <dt className="mb-2 uppercase tracking-wider text-faint">{t("sections.stack")}</dt>
+              <dd className="leading-relaxed text-muted-foreground">
+                {project.stack.map((s) => s.technology.name).join(" · ")}
+              </dd>
+            </dl>
+          )}
+        </header>
+
+        {project.coverImage && (
+          <div className="relative mb-14 aspect-video overflow-hidden rounded-md border border-border">
             <Image
               src={project.coverImage}
               alt={project.title}
               fill
-              sizes="(min-width: 768px) 768px, 100vw"
+              sizes="(min-width: 768px) 68ch, 100vw"
               priority
               className="object-cover"
             />
           </div>
-        ) : (
-          <div className="mb-8 overflow-hidden rounded-2xl border border-white/[0.07]">
-            <div className="flex h-48 items-center justify-center bg-gradient-to-br from-primary/20 via-secondary/10 to-accent/10 sm:h-64">
-              <span className="text-5xl font-black tracking-tight text-white/20 select-none">
-                {project.title
-                  .split(" ")
-                  .map((w) => w[0])
-                  .join("")
-                  .slice(0, 3)
-                  .toUpperCase()}
-              </span>
-            </div>
-          </div>
         )}
 
-        {/* Badges */}
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <Badge
-            variant="outline"
-            className={cn("text-[10px] font-semibold uppercase tracking-wide", statusStyle.className)}
-          >
-            {statusStyle.label}
-          </Badge>
-          {projectCategories.map((cat) => (
-            <Badge
-              key={cat}
-              variant="outline"
-              className="border-primary/20 bg-primary/8 text-[10px] font-semibold uppercase tracking-wide text-primary"
-            >
-              {categoryLabels[cat] ?? cat}
-            </Badge>
+        {/* ── Sections ────────────────────────────────────────────── */}
+        <div className="space-y-14">
+          {visibleSections.map((section, i) => (
+            <CaseSection key={section.id} index={i + 1} id={section.id} title={section.title}>
+              {section.node}
+            </CaseSection>
           ))}
-          {project.year && (
-            <span className="text-xs text-muted-foreground">{project.year}</span>
-          )}
         </div>
-
-        {/* Title */}
-        <h1 className="mb-3 text-4xl font-black leading-tight tracking-tight sm:text-5xl">
-          {project.title}
-        </h1>
-
-        {/* Short description lead */}
-        <p className="text-lg leading-relaxed text-muted-foreground">
-          {project.shortDescription}
-        </p>
-
-        {/* Quick links — demo / source */}
-        {(project.demoUrl || project.githubUrl) && (
-          <div className="mt-6 flex flex-wrap gap-3">
-            {project.demoUrl && (
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
-              >
-                <ExternalLink className="h-4 w-4" />
-                {t("sections.viewDemo")}
-              </a>
-            )}
-            {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-white/[0.08]"
-              >
-                <GithubIcon className="h-4 w-4" />
-                {t("sections.viewSource")}
-              </a>
-            )}
-          </div>
-        )}
-      </header>
-
-      {/* ── Article body ─────────────────────────────────────────────────── */}
-      <div className="space-y-14">
-
-        {/* ── 2. Visão geral ──────────────────────────────────────────────── */}
-        {(c.problem || c.fullDescription) && (
-          <CaseSection title={t("sections.overview")}>
-            <ProseText text={c.fullDescription ?? c.problem ?? ""} />
-          </CaseSection>
-        )}
-
-        {/* ── Galeria ─────────────────────────────────────────────────────── */}
-        {project.images.length > 0 && (
-          <CaseSection title={t("sections.gallery")}>
-            <ProjectGallery images={project.images} projectTitle={project.title} />
-          </CaseSection>
-        )}
-
-        {/* ── 3. Problema ─────────────────────────────────────────────────── */}
-        {c.problem && (
-          <CaseSection title={t("sections.problem")}>
-            <GlowCard noHover className="p-6">
-              <ProseText text={c.problem} />
-            </GlowCard>
-          </CaseSection>
-        )}
-
-        {/* ── 4. Hipótese ─────────────────────────────────────────────────── */}
-        {c.hypothesis && (
-          <CaseSection title={t("sections.hypothesis")}>
-            <div className="rounded-2xl border border-primary/15 bg-primary/5 p-6">
-              <ProseText text={c.hypothesis} />
-            </div>
-          </CaseSection>
-        )}
-
-        {/* ── 5. Público-alvo ─────────────────────────────────────────────── */}
-        {c.targetAudience && (
-          <CaseSection title={t("sections.targetAudience")}>
-            <ProseText text={c.targetAudience} />
-          </CaseSection>
-        )}
-
-        {/* ── 6. Stack utilizada ──────────────────────────────────────────── */}
-        {project.stack.length > 0 && (
-          <CaseSection title={t("sections.stack")}>
-            <div className="flex flex-wrap gap-2">
-              {project.stack.map((s) => (
-                <StackBadge
-                  key={s.id}
-                  name={s.technology.name}
-                  category={s.technology.category as TechCategory}
-                />
-              ))}
-            </div>
-          </CaseSection>
-        )}
-
-        {/* ── 7. Arquitetura ──────────────────────────────────────────────── */}
-        {/* Architecture comes from Project.architecture[locale] — a dedicated
-            bilingual JSON field added in Phase 4 schema refactor.
-            Falls back to technicalDecisions content when architecture is empty. */}
-        {(() => {
-          const arch = (project.architecture as BilingualJson | null);
-          const archText = arch?.[locale] ?? arch?.["pt-BR"] ?? c.technicalDecisions ?? "";
-          return archText ? (
-            <CaseSection title={t("sections.architecture")}>
-              <ProseText text={archText} />
-            </CaseSection>
-          ) : null;
-        })()}
-
-        {/* ── 8. Decisões técnicas ────────────────────────────────────────── */}
-        {project.decisions.length > 0 && (
-          <CaseSection title={t("sections.decisions")}>
-            <div className="space-y-4">
-              {project.decisions.map((d) => {
-                // title, description, reason are bilingual JSON: { "pt-BR": string, "en": string }
-                const decTitle = (d.title as BilingualJson)[locale] ?? (d.title as BilingualJson)["pt-BR"] ?? "";
-                const decDesc  = (d.description as BilingualJson)[locale] ?? (d.description as BilingualJson)["pt-BR"] ?? "";
-                const decReason = (d.reason as BilingualJson)[locale] ?? (d.reason as BilingualJson)["pt-BR"] ?? "";
-                return (
-                  <GlowCard key={d.id} noHover className="p-5">
-                    <h3 className="mb-1 text-sm font-semibold text-foreground">
-                      {decTitle}
-                    </h3>
-                    <p className="mb-3 text-xs font-medium text-primary/80">
-                      {decReason}
-                    </p>
-                    <p className="text-[13px] leading-relaxed text-muted-foreground">
-                      {decDesc}
-                    </p>
-                  </GlowCard>
-                );
-              })}
-            </div>
-          </CaseSection>
-        )}
-
-        {/* ── 9. Funcionalidades ──────────────────────────────────────────── */}
-        {project.features.length > 0 && (
-          <CaseSection title={t("sections.features")}>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {project.features.map((f) => {
-                // title and description are bilingual JSON: { "pt-BR": string, "en": string }
-                const featureTitle = (f.title as BilingualJson)[locale] ?? (f.title as BilingualJson)["pt-BR"] ?? "";
-                const featureDesc  = (f.description as BilingualJson)[locale] ?? (f.description as BilingualJson)["pt-BR"] ?? "";
-                return (
-                  <div
-                    key={f.id}
-                    className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 transition-colors hover:border-primary/20 hover:bg-primary/5"
-                  >
-                    <div className="mb-2 flex h-7 w-7 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                      <span className="text-xs font-bold">{f.order}</span>
-                    </div>
-                    <h3 className="mb-1.5 text-sm font-semibold leading-snug">
-                      {featureTitle}
-                    </h3>
-                    <p className="text-[12px] leading-relaxed text-muted-foreground">
-                      {featureDesc}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </CaseSection>
-        )}
-
-        {/* ── 10. Desafios ────────────────────────────────────────────────── */}
-        {/* Project.challenges is a bilingual JSON field: { "pt-BR": string, "en": string }
-            Added in Phase 4 schema refactor. Renders only when the field is populated. */}
-        {(() => {
-          const ch = (project.challenges as BilingualJson | null);
-          const chText = ch?.[locale] ?? ch?.["pt-BR"] ?? "";
-          return chText ? (
-            <CaseSection title={t("sections.challenges")}>
-              <ProseText text={chText} />
-            </CaseSection>
-          ) : null;
-        })()}
-
-        {/* ── 10b. README / Detalhamento técnico ──────────────────────────── */}
-        {(() => {
-          const rd = project.readme as BilingualJson | null;
-          const rdText = rd?.[locale] ?? rd?.["pt-BR"] ?? "";
-          return rdText ? (
-            <CaseSection title={t("sections.readme")}>
-              <ProjectReadme markdown={rdText} />
-            </CaseSection>
-          ) : null;
-        })()}
-
-        {/* ── 11. Como a IA entra no projeto ──────────────────────────────── */}
-        {showAiSection && c.technicalDecisions && (
-          <CaseSection title={t("sections.aiRole")}>
-            <div className="flex items-start gap-4 rounded-2xl border border-violet-500/20 bg-violet-500/[0.05] p-6">
-              <div className="shrink-0 rounded-xl bg-violet-500/20 p-2.5">
-                <Sparkles className="h-5 w-5 text-violet-300" />
-              </div>
-              <ProseText text={c.technicalDecisions} />
-            </div>
-          </CaseSection>
-        )}
-
-
-        {/* ── 13. Resultados e aprendizados ───────────────────────────────── */}
-        {c.learnings && (
-          <CaseSection title={t("sections.learnings")}>
-            <ProseText text={c.learnings} />
-          </CaseSection>
-        )}
-
-        {/* ── 14. Próximos passos ─────────────────────────────────────────── */}
-        {c.nextSteps && (
-          <CaseSection title={t("sections.nextSteps")}>
-            <ProseText text={c.nextSteps} />
-          </CaseSection>
-        )}
-
       </div>
 
-      {/* ── Related projects ─────────────────────────────────────────────── */}
+      {/* ── Related ──────────────────────────────────────────────────── */}
       {relatedProjects.length > 0 && (
-        <aside className="mt-24 border-t border-white/[0.06] pt-16">
-          <SectionHeader
-            eyebrow={t("sections.relatedProjectsEyebrow")}
-            title={t("sections.relatedProjects")}
-            align="start"
-            className="mb-8"
-          />
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <aside className="mt-24 border-t border-border pt-12">
+          <h2 className="eyebrow mb-8">{t("sections.relatedProjects")}</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {relatedProjects.map((p) => (
               <ProjectCard
                 key={p.id}

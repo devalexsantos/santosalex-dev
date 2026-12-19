@@ -65,7 +65,7 @@ function FieldRow({
 }
 
 const inputClass =
-  "border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-violet-500/50";
+  "border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-primary/50";
 const textareaClass = cn(inputClass, "min-h-[120px] resize-y");
 
 // ---------------------------------------------------------------------------
@@ -244,7 +244,7 @@ export function ProjectForm({
             <TabsTrigger
               key={value}
               value={value}
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-white/50 data-active:bg-violet-500/15 data-active:text-violet-300"
+              className="rounded-lg px-3 py-1.5 text-xs font-medium text-white/50 data-active:bg-primary/15 data-active:text-primary"
             >
               {label}
             </TabsTrigger>
@@ -296,7 +296,7 @@ export function ProjectForm({
                     className={cn(
                       "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                       selected
-                        ? "border-violet-500/40 bg-violet-500/15 text-violet-300"
+                        ? "border-primary/40 bg-primary/15 text-primary"
                         : "border-white/[0.08] bg-white/[0.03] text-white/50 hover:border-white/[0.15] hover:text-white/70"
                     )}
                   >
@@ -360,7 +360,7 @@ export function ProjectForm({
                     <Switch
                       checked={field.value}
                       onCheckedChange={field.onChange}
-                      className="data-[state=checked]:bg-violet-600"
+                      className="data-[state=checked]:bg-primary"
                     />
                   )}
                 />
@@ -428,7 +428,7 @@ export function ProjectForm({
               {...register("readme.pt-BR")}
             />
             <p className="text-[10px] text-white/30">
-              Markdown completo. Use blocos <code className="text-violet-400/80">```mermaid</code> para diagramas de arquitetura, fluxos ou sequências.
+              Markdown completo. Use blocos <code className="text-primary/80">```mermaid</code> para diagramas de arquitetura, fluxos ou sequências.
             </p>
           </FieldRow>
         </TabsContent>
@@ -506,7 +506,7 @@ export function ProjectForm({
               {...register("readme.en")}
             />
             <p className="text-[10px] text-white/30">
-              Full markdown. Use <code className="text-violet-400/80">```mermaid</code> blocks for architecture, flow or sequence diagrams.
+              Full markdown. Use <code className="text-primary/80">```mermaid</code> blocks for architecture, flow or sequence diagrams.
             </p>
           </FieldRow>
         </TabsContent>
@@ -527,7 +527,7 @@ export function ProjectForm({
                   className={cn(
                     "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                     selected
-                      ? "border-violet-500/40 bg-violet-500/15 text-violet-300"
+                      ? "border-primary/40 bg-primary/15 text-primary"
                       : "border-white/[0.08] bg-white/[0.03] text-white/50 hover:border-white/[0.15] hover:text-white/70"
                   )}
                 >
@@ -626,7 +626,7 @@ export function ProjectForm({
                 order: featureFields.length + 1,
               })
             }
-            className="border-white/[0.08] bg-transparent text-white/50 hover:border-violet-500/30 hover:text-violet-300"
+            className="border-white/[0.08] bg-transparent text-white/50 hover:border-primary/30 hover:text-primary"
           >
             <Plus className="mr-1.5 h-3.5 w-3.5" />
             Adicionar funcionalidade
@@ -736,7 +736,7 @@ export function ProjectForm({
                 order: decisionFields.length + 1,
               })
             }
-            className="border-white/[0.08] bg-transparent text-white/50 hover:border-violet-500/30 hover:text-violet-300"
+            className="border-white/[0.08] bg-transparent text-white/50 hover:border-primary/30 hover:text-primary"
           >
             <Plus className="mr-1.5 h-3.5 w-3.5" />
             Adicionar decisão
@@ -819,7 +819,7 @@ export function ProjectForm({
             onClick={() =>
               appendImage({ url: "", caption: "", order: imageFields.length + 1 })
             }
-            className="border-white/[0.08] bg-transparent text-white/50 hover:border-violet-500/30 hover:text-violet-300"
+            className="border-white/[0.08] bg-transparent text-white/50 hover:border-primary/30 hover:text-primary"
           >
             <Plus className="mr-1.5 h-3.5 w-3.5" />
             Adicionar imagem
@@ -843,7 +843,7 @@ export function ProjectForm({
         <Button
           type="submit"
           disabled={isPending}
-          className="bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-60"
+          className="bg-primary text-primary-foreground hover:bg-primary/85 disabled:opacity-60"
         >
           {isPending ? "Salvando..." : "Salvar"}
         </Button>

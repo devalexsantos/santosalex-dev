@@ -94,7 +94,7 @@ export async function saveProfile(rawData: ProfileFormValues): Promise<SaveProfi
   // Revalidate public pages that might surface profile data in the future
   for (const locale of ["pt-BR", "en"]) {
     revalidatePath(`/${locale}`, "layout");
-    revalidatePath(`/${locale}/contact`, "page");
+    revalidatePath(`/${locale}/about`, "page");
   }
 
   return { ok: true };

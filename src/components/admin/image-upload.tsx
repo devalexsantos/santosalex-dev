@@ -81,7 +81,7 @@ export function ImageUpload({ value, onChange, className }: ImageUploadProps) {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={isUploading}
-          className="flex h-40 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/[0.12] bg-white/[0.02] text-white/40 transition-colors hover:border-violet-500/40 hover:text-violet-300 disabled:opacity-60"
+          className="flex h-40 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/[0.12] bg-white/[0.02] text-white/40 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-60"
         >
           {isUploading ? (
             <>

@@ -49,7 +49,7 @@ export function LoginForm() {
           autoComplete="current-password"
           autoFocus
           placeholder="••••••••••••"
-          className="border-white/[0.08] bg-white/[0.04] text-white placeholder:text-white/20 focus-visible:ring-violet-500/50"
+          className="border-white/[0.08] bg-white/[0.04] text-white placeholder:text-white/20 focus-visible:ring-primary/50"
           {...register("password")}
         />
         {errors.password && (
@@ -66,7 +66,7 @@ export function LoginForm() {
       <Button
         type="submit"
         disabled={isPending}
-        className="w-full bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-60"
+        className="w-full bg-primary text-primary-foreground hover:bg-primary/85 disabled:opacity-60"
       >
         {isPending ? "Entrando..." : "Entrar"}
       </Button>

@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-
-// ISR: refresh home every 10 minutes (admin saves to Profile / Project already
-// trigger revalidatePath, so this is the upper bound for missed-revalidate cases).
-export const revalidate = 600;
 import { prisma } from "@/lib/prisma";
 import { routing } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
 import { HeroSection } from "@/components/home/hero-section";
-import { BentoSection } from "@/components/home/bento-section";
-import { FeaturedProjectsSection } from "@/components/home/featured-projects-section";
-import { AnimatedGridBackgroundLazy } from "@/components/animations/animated-grid-background-lazy";
+import { SectionHeader } from "@/components/ui/section-header";
+import { ProjectCard } from "@/components/ui/project-card";
+import type { StackBadgeCategory } from "@/components/ui/stack-badge";
+import { NoteList } from "@/components/blog/note-row";
+import { getPublishedPosts, toNoteRows } from "@/lib/posts";
+
+// ISR: refresh home every 10 minutes (admin saves already trigger
+// revalidatePath, so this is the upper bound for missed revalidations).
+export const revalidate = 600;
 
 export async function generateMetadata({
   params,
@@ -19,13 +23,12 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "home" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
-  const title = `${t("title")} ${t("titleAccent")}`;
   return {
-    title: { absolute: `${tCommon("siteName")} — ${t("eyebrow")}` },
+    title: { absolute: `${tCommon("siteName")} — ${t("metaTitle")}` },
     description: t("subtitle"),
     openGraph: {
       title: tCommon("siteName"),
-      description: title,
+      description: t("subtitle"),
     },
     alternates: {
       canonical: `/${locale}`,
@@ -50,64 +53,91 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  // ── Fetch featured projects from DB ──────────────────────
-  // Gracefully handle DB unavailability during build/dev
-  let featuredProjects: Awaited<ReturnType<typeof getFeaturedProjects>> = [];
-  try {
-    featuredProjects = await getFeaturedProjects();
-  } catch {
-    // DB not available (build time, no DB, etc.) — render without projects
-    featuredProjects = [];
-  }
+  const t = await getTranslations({ locale, namespace: "home" });
+  const tNotes = await getTranslations({ locale, namespace: "buildNotes" });
 
-  // ── Profile-driven hero copy (admin can edit without redeploy) ─
-  let profileTagline: string | null = null;
-  let profileAvailability: string | null = null;
-  try {
-    const profile = await prisma.profile.findUnique({ where: { id: "singleton" } });
-    if (profile) {
-      profileTagline = pickLocalized(profile.tagline, locale);
-      profileAvailability = profile.availability ?? null;
-    }
-  } catch {
-    // Profile not seeded / DB down — hero falls back to i18n strings
-  }
+  const [posts, featuredProjects, profileTagline] = await Promise.all([
+    getPublishedPosts(locale, 5),
+    getFeaturedProjects().catch(() => []),
+    prisma.profile
+      .findUnique({ where: { id: "singleton" }, select: { tagline: true } })
+      .then((p) => (p ? pickLocalized(p.tagline, locale) : null))
+      .catch(() => null),
+  ]);
 
-  const firstFeatured = featuredProjects[0] ?? null;
+  const noteRows = toNoteRows(posts, {
+    category: (c) => tNotes(`filters.${c}`),
+    minutes: (n) => tNotes("minutesShort", { minutes: n }),
+  });
+
+  const viewAllClass =
+    "inline-flex items-center gap-1.5 rounded-sm border border-border px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground";
 
   return (
     <>
-      {/* Decorative animated grid background */}
-      <AnimatedGridBackgroundLazy />
-
-      {/* Hero */}
       <HeroSection
         taglineOverride={profileTagline}
-        availabilityOverride={profileAvailability}
+        latestNoteSlugs={posts.slice(0, 3).map((p) => p.slug)}
       />
 
-      {/* Bento grid overview */}
-      <BentoSection
-        featuredProject={
-          firstFeatured
-            ? {
-                title: firstFeatured.title,
-                shortDescription: firstFeatured.shortDescription,
-                slug: firstFeatured.slug,
-                category: firstFeatured.categories[0] ?? "",
-                status: firstFeatured.status,
-              }
-            : null
-        }
-      />
+      {/* 01 / Latest notes */}
+      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+        <SectionHeader
+          index="01"
+          eyebrow={t("notesEyebrow")}
+          title={t("notesTitle")}
+          description={t("notesDescription")}
+          className="mb-10"
+          aside={
+            <Link href="/build-notes" className={viewAllClass}>
+              {t("viewAllNotes")}
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          }
+        />
+        {noteRows.length > 0 ? (
+          <NoteList notes={noteRows} />
+        ) : (
+          <p className="rounded-md border border-dashed border-border py-12 text-center font-mono text-sm text-muted-foreground">
+            {tNotes("empty")}
+          </p>
+        )}
+      </section>
 
-      {/* Featured projects */}
-      <FeaturedProjectsSection projects={featuredProjects} />
+      {/* 02 / Selected projects */}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+          <SectionHeader
+            index="02"
+            eyebrow={t("projectsEyebrow")}
+            title={t("projectsTitle")}
+            description={t("projectsDescription")}
+            className="mb-10"
+            aside={
+              <Link href="/projects" className={viewAllClass}>
+                {t("viewAllProjects")}
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+            }
+          />
+          {featuredProjects.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredProjects.map((p) => (
+                <ProjectCard key={p.id} {...p} />
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-md border border-dashed border-border py-12 text-center font-mono text-sm text-muted-foreground">
+              {t("projectsEmpty")}
+            </p>
+          )}
+        </div>
+      </section>
     </>
   );
 }
 
-// ── Data fetching ─────────────────────────────────────────
+// ── Data ───────────────────────────────────────────────────────────────
 
 async function getFeaturedProjects() {
   const projects = await prisma.project.findMany({
@@ -115,13 +145,7 @@ async function getFeaturedProjects() {
     orderBy: { order: "asc" },
     take: 6,
     include: {
-      stack: {
-        include: {
-          technology: {
-            select: { name: true, category: true },
-          },
-        },
-      },
+      stack: { include: { technology: { select: { name: true, category: true } } } },
     },
   });
 
@@ -139,7 +163,7 @@ async function getFeaturedProjects() {
     featured: p.featured,
     stack: p.stack.map((s) => ({
       name: s.technology.name,
-      category: s.technology.category as "frontend" | "backend" | "database" | "ai" | "devops" | "infra" | "automation" | "payments" | "email" | "testing" | "other",
+      category: s.technology.category as StackBadgeCategory,
     })),
   }));
 }

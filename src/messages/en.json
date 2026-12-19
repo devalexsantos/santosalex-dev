@@ -1,53 +1,39 @@
 {
   "common": {
     "siteName": "Alex Santos",
-    "tagline": "Fullstack Developer with product mindset and an AI focus"
+    "tagline": "Senior full stack developer. I write about architecture, technical decisions and what I learn building real software."
   },
   "nav": {
+    "home": "Home",
+    "notes": "Notes",
     "projects": "Projects",
-    "buildNotes": "Build Notes",
-    "stack": "Stack",
-    "howIBuild": "How I Build",
     "about": "About",
-    "contact": "Contact"
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "home": {
-    "badge": "Available for projects",
-    "eyebrow": "Fullstack Developer",
-    "title": "Fullstack Developer building",
-    "titleAccent": "SaaS, AI experiences and scalable web apps.",
-    "subtitle": "I turn ideas into real products with Next.js, TypeScript, Node.js, Postgres, pgvector, Docker and smart AI integrations.",
-    "ctaProjects": "View projects",
-    "ctaContact": "Get in touch",
-    "ctaBuildNotes": "Read Build Notes",
-    "statusLabel": "Available for new projects",
-    "statusDot": "Open to opportunities",
-    "bento": {
-      "featuredProject": "Featured Project",
-      "stackSnapshot": "Core Stack",
-      "stackSnapshotDesc": "The technologies I use daily to build real products.",
-      "buildNotes": "Build Notes",
-      "buildNotesDesc": "Technical reasoning, architecture and product decisions.",
-      "fullstack": "Fullstack",
-      "fullstackDesc": "Frontend, backend, database, deploy — the full package.",
-      "comingSoon": "Coming soon",
-      "recruiterModeLabel": "Recruiter Mode",
-      "recruiterModeTitle": "Personalized summary per role",
-      "recruiterModeDesc": "Pick a role type and AI generates a tailored profile summary in seconds.",
-      "recruiterModeCta": "Try it"
-    },
-    "sections": {
-      "featuredProjects": "Featured Projects",
-      "featuredProjectsDesc": "Real products I built from scratch — modern stack, thoughtful architecture and product mindset.",
-      "viewAll": "View all",
-      "empty": "Projects coming soon"
-    },
-    "heroBadge": "Fullstack Dev"
+    "metaTitle": "Senior Full Stack Developer",
+    "pill": "notes · projects · technical decisions",
+    "title": "Well-built software, well-documented decisions.",
+    "subtitle": "I'm a senior full stack developer (TypeScript, React, Next.js, Node). Here I document architecture, trade-offs and lessons from products I've taken to production.",
+    "ctaNotes": "Read the notes",
+    "ctaProjects": "Projects",
+    "terminalRole": "senior full stack developer",
+    "terminalNoNotes": "(coming soon)",
+    "notesEyebrow": "Latest notes",
+    "notesTitle": "Build notes",
+    "notesDescription": "Technical reasoning, architecture decisions and what went wrong along the way.",
+    "viewAllNotes": "all notes",
+    "projectsEyebrow": "Projects",
+    "projectsTitle": "Selected projects",
+    "projectsDescription": "Case studies covering the problem, architecture, decisions and lessons.",
+    "viewAllProjects": "all projects",
+    "projectsEmpty": "Projects coming soon."
   },
   "projects": {
-    "eyebrow": "Portfolio",
+    "eyebrow": "Projects",
     "title": "Projects",
-    "description": "Real products, technical experiments and case studies. Each project reflects a product decision and an architecture choice.",
+    "description": "Real products and technical experiments, each documented as a case study: problem, architecture, decisions and lessons.",
     "filters": {
       "all": "All",
       "saas": "SaaS",
@@ -59,12 +45,13 @@
       "experiment": "Experiments",
       "featured": "Featured"
     },
-    "empty": "Nothing found in this category."
+    "empty": "Nothing found in this category.",
+    "count": "{count, plural, one {# project} other {# projects}}"
   },
   "stack": {
-    "eyebrow": "Technologies",
-    "title": "My Stack",
-    "description": "The tools I use to build real products — chosen for productivity, reliability and the ability to go from MVP to production.",
+    "eyebrow": "Stack",
+    "title": "Everyday tools",
+    "description": "What I use to take products from MVP to production, with my experience level in each.",
     "categories": {
       "frontend": "Frontend",
       "backend": "Backend",
@@ -87,10 +74,8 @@
   },
   "howIBuild": {
     "eyebrow": "Process",
-    "title": "How I build products",
-    "description": "I'm not just a dev who writes code. I think product, architecture and business — from problem to production-ready solution.",
-    "cta": "Want to work together?",
-    "ctaLink": "Get in touch",
+    "title": "How I build",
+    "description": "From problem to production, in ten steps.",
     "steps": {
       "1": {
         "title": "Problem discovery",
@@ -132,27 +117,17 @@
         "title": "Iteration based on feedback",
         "description": "After launch, I monitor metrics, collect feedback and iterate. A launched product that learns is worth far more than a perfect product that never ships."
       }
-    },
-    "ctaBody": "Want to turn an idea into a real product? I reply within 48 business hours."
+    }
   },
   "contact": {
     "eyebrow": "Contact",
-    "title": "Let's talk",
-    "description": "Open to freelance projects, full-time positions and conversations about product, architecture and AI. If you have something interesting in mind, send me a message.",
-    "emailCta": "Or send me an email",
+    "title": "Get in touch",
+    "description": "To talk about architecture, product, or something you read here, email is the best way.",
     "copyEmail": "Copy email",
-    "copyEmailDone": "Copied!",
-    "emailMe": "Send email",
-    "openProfile": "View profile",
-    "availability": "Availability",
-    "availabilityBody": "Currently available for freelance projects and remote positions as a Fullstack Developer, Product Engineer or AI Engineer. I prefer working with products that have a clear vision, a modern stack and a culture of quality."
+    "copyEmailDone": "Copied!"
   },
   "footer": {
-    "rights": "All rights reserved.",
-    "navigation": "Navigation",
-    "contactTitle": "Contact",
-    "contactText": "Want to work together or have an idea to discuss?",
-    "builtWith": "Built with Next.js, Tailwind and a lot of coffee."
+    "role": "Senior Full Stack Developer"
   },
   "caseStudy": {
     "title": "Case Study",
@@ -169,30 +144,20 @@
       "features": "Key features",
       "challenges": "Challenges",
       "readme": "README / Technical deep dive",
-      "aiRole": "How AI fits in",
-      "demos": "Demo & source code",
       "learnings": "Results & learnings",
       "nextSteps": "Next steps",
       "relatedProjects": "Other projects",
       "viewDemo": "View demo",
-      "viewSource": "View source",
-      "relatedProjectsEyebrow": "Related"
-    }
+      "viewSource": "View source"
+    },
+    "backToProjects": "cd ../projects"
   },
   "buildNotes": {
-    "eyebrow": "Build Notes",
-    "title": "Build Notes",
-    "description": "Technical reasoning, architecture decisions and lessons learned building real products.",
-    "notFound": "Post not found.",
-    "empty": "No posts published yet.",
-    "readMore": "Read post",
-    "readingTime": "{minutes} min read",
-    "minutes": "min",
-    "publishedOn": "Published on",
-    "tags": "Tags",
-    "translatedTo": "Translated to",
-    "viewIn": "View in",
-    "related": "Related posts",
+    "eyebrow": "Notes",
+    "title": "Build notes",
+    "description": "Technical reasoning, architecture decisions and lessons from building real products. Written for people who build too.",
+    "empty": "No notes found.",
+    "related": "Related notes",
     "filters": {
       "all": "All",
       "architecture": "Architecture",
@@ -205,24 +170,31 @@
       "experiment": "Experiments",
       "deploy": "Deploy",
       "performance": "Performance"
-    }
+    },
+    "minutesShort": "{minutes} min",
+    "searchPlaceholder": "Search {count} notes…",
+    "count": "{count, plural, one {# note} other {# notes}}",
+    "backToNotes": "cd ../notes",
+    "adjacentNav": "Notes navigation",
+    "previous": "Previous",
+    "next": "Next",
+    "onThisPage": "On this page"
   },
   "about": {
-    "title": "About Alex Santos",
-    "description": "Fullstack developer with product mindset and applied AI focus — bio, role types, experience and FAQs.",
-    "eyebrow": "About",
+    "title": "About",
+    "description": "Alex Santos, senior full stack developer: how I work, stack, experience and contact.",
+    "intro": "Senior full stack developer with a product mindset.",
     "approachEyebrow": "Approach",
     "approachTitle": "How I work",
-    "rolesEyebrow": "Role types",
-    "rolesTitle": "Where I usually fit",
-    "rolesDescription": "Types of roles where Alex's profile makes the most sense — defined by him in the admin.",
     "experienceEyebrow": "Experience",
-    "experienceTitle": "Professional path",
+    "experienceTitle": "Path",
     "faqEyebrow": "FAQ",
     "faqTitle": "Frequently asked",
-    "ctaTitle": "Want to build something together?",
-    "ctaDescription": "Open to freelance, contract and remote positions. Replies within 48 business hours.",
-    "ctaPrimary": "Get in touch",
-    "ctaSecondary": "Try Recruiter Mode"
+    "eyebrow": "About"
+  },
+  "theme": {
+    "label": "Theme",
+    "noir": "Noir",
+    "paper": "Paper"
   }
 }

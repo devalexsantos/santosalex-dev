@@ -117,7 +117,7 @@ export default async function EditProjectPage({
           Projetos
         </Link>
         <h1 className="text-2xl font-bold tracking-tight text-white">
-          Editar — <span className="text-violet-400">{project.title}</span>
+          Editar — <span className="text-primary">{project.title}</span>
         </h1>
       </div>
 

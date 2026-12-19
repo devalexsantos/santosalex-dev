@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { MapPin, Sparkles, ChevronDown } from "lucide-react";
+import { ChevronDown, MapPin } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { routing } from "@/i18n/routing";
+import { Markdown } from "@/components/content/markdown";
+import { StackSection } from "@/components/about/stack-section";
+import { HowIBuildSection } from "@/components/about/how-i-build-section";
+import { CopyEmailButton } from "@/components/contact/copy-email-button";
+import { IconGithub, IconLinkedin } from "@/components/brand/social-icons";
+import { buttonVariants } from "@/components/ui/button";
+import { SITE_LINKS } from "@/lib/site-links";
 
 // ISR: 10 minutes. Profile edits trigger revalidatePath on save.
 export const revalidate = 600;
-import { routing } from "@/i18n/routing";
-import { Link } from "@/i18n/navigation";
-import { SectionHeader } from "@/components/ui/section-header";
-import { GradientText } from "@/components/ui/gradient-text";
-import { cn } from "@/lib/utils";
 
 type Bilingual = { "pt-BR"?: string; en?: string };
 
@@ -35,33 +38,56 @@ export async function generateMetadata({
       description: t("description"),
     },
     alternates: {
+      canonical: `/${locale}/about`,
       languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}/about`])),
     },
   };
 }
 
-type AboutData = {
-  profile: Awaited<ReturnType<typeof prisma.profile.findUnique>>;
-  roles: Awaited<ReturnType<typeof prisma.profileRoleType.findMany>>;
-  experiences: Awaited<ReturnType<typeof prisma.profileExperience.findMany>>;
-  faqs: Awaited<ReturnType<typeof prisma.profileFaq.findMany>>;
-};
-
-async function getAboutData(): Promise<AboutData> {
-  // Tolerate build-time DB unavailability: page renders an empty hero rather
-  // than failing the build. ISR refreshes on first real request.
+async function getAboutData() {
+  // Tolerate build-time DB unavailability; ISR refreshes on first request.
   try {
-    const [profile, roles, experiences, faqs] = await Promise.all([
+    const [profile, experiences, faqs] = await Promise.all([
       prisma.profile.findUnique({ where: { id: "singleton" } }),
-      prisma.profileRoleType.findMany({ orderBy: { order: "asc" } }),
       prisma.profileExperience.findMany({ orderBy: { order: "asc" } }),
       prisma.profileFaq.findMany({ orderBy: { order: "asc" } }),
     ]);
-    return { profile, roles, experiences, faqs };
+    return { profile, experiences, faqs };
   } catch (err) {
     console.warn("[about] getAboutData failed:", err);
-    return { profile: null, roles: [], experiences: [], faqs: [] };
+    return { profile: null, experiences: [], faqs: [] };
   }
+}
+
+function Section({
+  id,
+  index,
+  eyebrow,
+  title,
+  children,
+}: {
+  id: string;
+  index: number;
+  eyebrow: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="border-t border-border py-16">
+      <div className="grid gap-8 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <header>
+          <p className="eyebrow mb-2">
+            <span className="text-faint">{String(index).padStart(2, "0")} / </span>
+            {eyebrow}
+          </p>
+          <h2 className="font-heading text-3xl font-normal leading-tight tracking-tight text-foreground">
+            {title}
+          </h2>
+        </header>
+        <div className="min-w-0">{children}</div>
+      </div>
+    </section>
+  );
 }
 
 export default async function AboutPage({
@@ -73,194 +99,134 @@ export default async function AboutPage({
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: "about" });
+  const tCommon = await getTranslations({ locale, namespace: "common" });
+  const tStack = await getTranslations({ locale, namespace: "stack" });
+  const tHow = await getTranslations({ locale, namespace: "howIBuild" });
+  const tContact = await getTranslations({ locale, namespace: "contact" });
 
-  const { profile, roles, experiences, faqs } = await getAboutData();
+  const { profile, experiences, faqs } = await getAboutData();
 
   const tagline = profile ? pick(profile.tagline, locale) : "";
   const bio = profile ? pick(profile.bio, locale) : "";
   const approach = profile ? pick(profile.approach, locale) : "";
 
-  const bioParagraphs = bio.split(/\n{2,}/).filter(Boolean);
-  const approachParagraphs = approach.split(/\n{2,}/).filter(Boolean);
+  let n = 0;
+  const next = () => ++n;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24">
-      {/* Hero */}
-      <header className="mb-16 flex flex-col items-center gap-5 text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
-          {t("eyebrow")}
-        </span>
-        <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-          {tagline ? <GradientText>{tagline}</GradientText> : t("title")}
+    <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24">
+      {/* ── Intro ─────────────────────────────────────────────────── */}
+      <header className="pb-16">
+        <p className="eyebrow mb-4">{t("eyebrow")}</p>
+        <h1 className="max-w-3xl font-heading text-5xl font-normal leading-[1.05] tracking-tight text-foreground sm:text-6xl">
+          {tCommon("siteName")}
         </h1>
-        {(profile?.location || profile?.availability) && (
-          <div className="flex flex-wrap items-center justify-center gap-3 text-xs">
-            {profile?.location && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-muted-foreground">
-                <MapPin className="h-3 w-3" />
-                {profile.location}
-              </span>
-            )}
-            {profile?.availability && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-1 text-emerald-300">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                {profile.availability}
-              </span>
-            )}
+        <p className="mt-6 max-w-2xl text-xl leading-relaxed text-muted-foreground">
+          {tagline || t("intro")}
+        </p>
+        {profile?.location && (
+          <p className="mt-6 inline-flex items-center gap-1.5 font-mono text-xs text-faint">
+            <MapPin className="h-3 w-3" aria-hidden />
+            {profile.location}
+          </p>
+        )}
+        {bio && (
+          <div className="mt-12 max-w-[68ch]">
+            <Markdown content={bio} variant="embedded" />
           </div>
         )}
       </header>
 
-      {/* Bio */}
-      {bioParagraphs.length > 0 && (
-        <section className="mb-20">
-          <div className="mx-auto max-w-2xl space-y-4">
-            {bioParagraphs.map((p, i) => (
-              <p key={i} className="text-base leading-relaxed text-foreground/85 sm:text-lg">
-                {p}
-              </p>
-            ))}
+      {approach && (
+        <Section id="approach" index={next()} eyebrow={t("approachEyebrow")} title={t("approachTitle")}>
+          <div className="max-w-[68ch]">
+            <Markdown content={approach} variant="embedded" />
           </div>
-        </section>
+        </Section>
       )}
 
-      {/* Approach */}
-      {approachParagraphs.length > 0 && (
-        <section className="mb-20">
-          <SectionHeader
-            eyebrow={t("approachEyebrow")}
-            title={t("approachTitle")}
-            align="start"
-            className="mb-6"
-          />
-          <div className="space-y-4">
-            {approachParagraphs.map((p, i) => (
-              <p key={i} className="text-base leading-relaxed text-muted-foreground">
-                {p}
-              </p>
-            ))}
-          </div>
-        </section>
-      )}
+      <Section id="how-i-build" index={next()} eyebrow={tHow("eyebrow")} title={tHow("title")}>
+        <p className="mb-8 max-w-2xl text-muted-foreground">{tHow("description")}</p>
+        <HowIBuildSection />
+      </Section>
 
-      {/* Role types */}
-      {roles.length > 0 && (
-        <section className="mb-20">
-          <SectionHeader
-            eyebrow={t("rolesEyebrow")}
-            title={t("rolesTitle")}
-            description={t("rolesDescription")}
-            align="start"
-            className="mb-8"
-          />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {roles.map((role) => (
-              <div
-                key={role.id}
-                className="group relative overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6 transition-all duration-300 hover:border-primary/25 hover:bg-primary/[0.04]"
-              >
-                <div className="mb-3 flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  <h3 className="text-base font-semibold tracking-tight text-foreground">
-                    {pick(role.title, locale)}
-                  </h3>
-                </div>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {pick(role.description, locale)}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <Section id="stack" index={next()} eyebrow={tStack("eyebrow")} title={tStack("title")}>
+        <p className="mb-8 max-w-2xl text-muted-foreground">{tStack("description")}</p>
+        <StackSection />
+      </Section>
 
-      {/* Experience timeline */}
       {experiences.length > 0 && (
-        <section className="mb-20">
-          <SectionHeader
-            eyebrow={t("experienceEyebrow")}
-            title={t("experienceTitle")}
-            align="start"
-            className="mb-8"
-          />
-          <ol className="relative ml-4 space-y-8 border-l border-white/[0.08] pl-9">
+        <Section id="experience" index={next()} eyebrow={t("experienceEyebrow")} title={t("experienceTitle")}>
+          <ol className="border-t border-border">
             {experiences.map((exp) => (
-              <li key={exp.id} className="relative">
-                <span
-                  className="absolute -left-[37px] top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary/30 ring-4 ring-background"
-                  aria-hidden
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                </span>
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-base font-semibold text-foreground">
+              <li key={exp.id} className="grid gap-2 border-b border-border py-6 sm:grid-cols-[10rem_1fr] sm:gap-8">
+                <span className="font-mono text-xs text-faint">{exp.period}</span>
+                <div>
+                  <h3 className="font-mono text-sm font-medium text-foreground">
                     {pick(exp.role, locale)}
                     <span className="text-muted-foreground"> · {exp.company}</span>
                   </h3>
-                  <span className="text-xs uppercase tracking-widest text-muted-foreground/70">
-                    {exp.period}
-                  </span>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {pick(exp.highlights, locale)}
+                  </p>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {pick(exp.highlights, locale)}
-                </p>
               </li>
             ))}
           </ol>
-        </section>
+        </Section>
       )}
 
-      {/* FAQ */}
       {faqs.length > 0 && (
-        <section className="mb-20">
-          <SectionHeader
-            eyebrow={t("faqEyebrow")}
-            title={t("faqTitle")}
-            align="start"
-            className="mb-8"
-          />
-          <div className="space-y-3">
+        <Section id="faq" index={next()} eyebrow={t("faqEyebrow")} title={t("faqTitle")}>
+          <div className="border-t border-border">
             {faqs.map((faq) => (
-              <details
-                key={faq.id}
-                className="group rounded-xl border border-white/[0.07] bg-white/[0.02] open:border-primary/20 open:bg-primary/[0.03]"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-foreground/90 transition-colors hover:text-foreground">
-                  <span>{pick(faq.question, locale)}</span>
-                  <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+              <details key={faq.id} className="group border-b border-border">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-foreground transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
+                  <span className="font-mono text-sm">{pick(faq.question, locale)}</span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-faint transition-transform group-open:rotate-180" />
                 </summary>
-                <div className="px-5 pb-5 pt-1 text-sm leading-relaxed text-muted-foreground">
+                <p className="max-w-[68ch] pb-6 text-sm leading-relaxed text-muted-foreground">
                   {pick(faq.answer, locale)}
-                </div>
+                </p>
               </details>
             ))}
           </div>
-        </section>
+        </Section>
       )}
 
-      {/* CTA */}
-      <section className="relative overflow-hidden rounded-2xl border border-primary/20 bg-primary/[0.06] px-8 py-10 text-center">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/5" aria-hidden />
-        <div className="relative">
-          <p className="mb-2 text-lg font-semibold">
-            <GradientText>{t("ctaTitle")}</GradientText>
-          </p>
-          <p className="mb-6 text-sm text-muted-foreground">{t("ctaDescription")}</p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/contact"
-              className={cn(
-                "inline-flex items-center gap-2 rounded-xl px-6 py-2.5",
-                "bg-primary/90 text-sm font-semibold text-white",
-                "hover:bg-primary transition-colors duration-200",
-                "shadow-[0_0_20px_rgba(139,92,246,0.35)] hover:shadow-[0_0_28px_rgba(139,92,246,0.5)]",
-              )}
-            >
-              {t("ctaPrimary")}
-            </Link>
-          </div>
+      <Section id="contact" index={next()} eyebrow={tContact("eyebrow")} title={tContact("title")}>
+        <p className="mb-8 max-w-2xl text-muted-foreground">{tContact("description")}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <a href={`mailto:${SITE_LINKS.email}`} className={buttonVariants({ size: "lg" })}>
+            {SITE_LINKS.email}
+          </a>
+          <CopyEmailButton
+            email={SITE_LINKS.email}
+            copyLabel={tContact("copyEmail")}
+            copiedLabel={tContact("copyEmailDone")}
+          />
         </div>
-      </section>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a
+            href={SITE_LINKS.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <IconGithub className="h-3.5 w-3.5" />
+            github.com/devalexsantos
+          </a>
+          <a
+            href={SITE_LINKS.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <IconLinkedin className="h-3.5 w-3.5" />
+            linkedin.com/in/devalexsantos
+          </a>
+        </div>
+      </Section>
     </div>
   );
 }

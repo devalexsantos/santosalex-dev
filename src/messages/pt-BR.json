@@ -1,53 +1,39 @@
 {
   "common": {
     "siteName": "Alex Santos",
-    "tagline": "Fullstack Developer com mentalidade de produto e foco em IA"
+    "tagline": "Desenvolvedor full stack sênior. Escrevo sobre arquitetura, decisões técnicas e o que aprendo construindo software de verdade."
   },
   "nav": {
+    "home": "Home",
+    "notes": "Notas",
     "projects": "Projetos",
-    "buildNotes": "Build Notes",
-    "stack": "Stack",
-    "howIBuild": "Como Construo",
     "about": "Sobre",
-    "contact": "Contato"
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
   },
   "home": {
-    "badge": "Disponível para projetos",
-    "eyebrow": "Fullstack Developer",
-    "title": "Desenvolvedor Fullstack criando",
-    "titleAccent": "SaaS, experiências com IA e aplicações web escaláveis.",
-    "subtitle": "Transformo ideias em produtos reais usando Next.js, TypeScript, Node.js, Postgres, pgvector, Docker e integrações inteligentes com IA.",
-    "ctaProjects": "Ver projetos",
-    "ctaContact": "Entrar em contato",
-    "ctaBuildNotes": "Ler Build Notes",
-    "statusLabel": "Disponível para novos projetos",
-    "statusDot": "Aberto a oportunidades",
-    "bento": {
-      "featuredProject": "Projeto em Destaque",
-      "stackSnapshot": "Stack Principal",
-      "stackSnapshotDesc": "As tecnologias que uso no dia a dia para construir produtos reais.",
-      "buildNotes": "Build Notes",
-      "buildNotesDesc": "Raciocínio técnico, arquitetura e decisões de produto.",
-      "fullstack": "Fullstack",
-      "fullstackDesc": "Frontend, backend, banco de dados, deploy — o pacote completo.",
-      "comingSoon": "Em breve",
-      "recruiterModeLabel": "Recruiter Mode",
-      "recruiterModeTitle": "Resumo personalizado por vaga",
-      "recruiterModeDesc": "Recrutador escolhe o tipo de vaga e a IA gera um resumo do perfil em segundos.",
-      "recruiterModeCta": "Experimentar"
-    },
-    "sections": {
-      "featuredProjects": "Projetos em Destaque",
-      "featuredProjectsDesc": "Produtos reais que construí do zero — com stack moderna, arquitetura pensada e mentalidade de produto.",
-      "viewAll": "Ver todos",
-      "empty": "Projetos em breve"
-    },
-    "heroBadge": "Fullstack Dev"
+    "metaTitle": "Desenvolvedor Full Stack Sênior",
+    "pill": "notas · projetos · decisões técnicas",
+    "title": "Software bem construído, decisões bem documentadas.",
+    "subtitle": "Sou desenvolvedor full stack sênior (TypeScript, React, Next.js, Node). Aqui documento arquitetura, trade-offs e lições de produtos que levei até produção.",
+    "ctaNotes": "Ler notas",
+    "ctaProjects": "Projetos",
+    "terminalRole": "desenvolvedor full stack sênior",
+    "terminalNoNotes": "(em breve)",
+    "notesEyebrow": "Últimas notas",
+    "notesTitle": "Notas de construção",
+    "notesDescription": "Raciocínio técnico, decisões de arquitetura e o que deu errado no caminho.",
+    "viewAllNotes": "todas as notas",
+    "projectsEyebrow": "Projetos",
+    "projectsTitle": "Projetos selecionados",
+    "projectsDescription": "Estudos de caso com problema, arquitetura, decisões e aprendizados.",
+    "viewAllProjects": "todos os projetos",
+    "projectsEmpty": "Projetos em breve."
   },
   "projects": {
-    "eyebrow": "Portfolio",
+    "eyebrow": "Projetos",
     "title": "Projetos",
-    "description": "Produtos reais, experimentos técnicos e estudos de caso. Cada projeto reflete uma decisão de produto e uma escolha de arquitetura.",
+    "description": "Produtos reais e experimentos técnicos, cada um documentado como estudo de caso: problema, arquitetura, decisões e aprendizados.",
     "filters": {
       "all": "Todos",
       "saas": "SaaS",
@@ -59,12 +45,13 @@
       "experiment": "Experimentos",
       "featured": "Destaques"
     },
-    "empty": "Nada encontrado nessa categoria."
+    "empty": "Nada encontrado nessa categoria.",
+    "count": "{count, plural, one {# projeto} other {# projetos}}"
   },
   "stack": {
-    "eyebrow": "Tecnologias",
-    "title": "Minha Stack",
-    "description": "As ferramentas que uso para construir produtos reais — escolhidas por produtividade, confiabilidade e capacidade de ir do MVP à produção.",
+    "eyebrow": "Stack",
+    "title": "Ferramentas do dia a dia",
+    "description": "O que uso para levar produtos do MVP à produção, com o nível de experiência em cada uma.",
     "categories": {
       "frontend": "Frontend",
       "backend": "Backend",
@@ -87,10 +74,8 @@
   },
   "howIBuild": {
     "eyebrow": "Processo",
-    "title": "Como eu construo produtos",
-    "description": "Não sou apenas um dev que escreve código. Penso produto, arquitetura e negócio — do problema à solução em produção.",
-    "cta": "Vamos trabalhar juntos?",
-    "ctaLink": "Entrar em contato",
+    "title": "Como construo",
+    "description": "Do problema à produção, em dez etapas.",
     "steps": {
       "1": {
         "title": "Descoberta do problema",
@@ -132,27 +117,17 @@
         "title": "Iteração com base em feedback",
         "description": "Após o lançamento, monitoro métricas, coleto feedback e itero. Um produto lançado que aprende vale muito mais do que um produto perfeito que nunca sai."
       }
-    },
-    "ctaBody": "Vamos transformar essa ideia em um produto real? Mando a primeira resposta em até 48 horas úteis."
+    }
   },
   "contact": {
     "eyebrow": "Contato",
-    "title": "Vamos conversar",
-    "description": "Aberto a projetos freelance, posições fulltime e conversas sobre produto, arquitetura e IA. Se tem algo interessante em mente, me manda uma mensagem.",
-    "emailCta": "Ou me manda um email",
+    "title": "Fale comigo",
+    "description": "Para conversar sobre arquitetura, produto ou algo que você leu aqui, o email é o melhor caminho.",
     "copyEmail": "Copiar email",
-    "copyEmailDone": "Copiado!",
-    "emailMe": "Enviar email",
-    "openProfile": "Ver perfil",
-    "availability": "Disponibilidade",
-    "availabilityBody": "Atualmente disponível para projetos freelance e posições remotas como Fullstack Developer, Product Engineer ou AI Engineer. Prefiro trabalhar com produtos que têm visão clara, stack moderna e cultura de qualidade."
+    "copyEmailDone": "Copiado!"
   },
   "footer": {
-    "rights": "Todos os direitos reservados.",
-    "navigation": "Navegação",
-    "contactTitle": "Contato",
-    "contactText": "Quer trabalhar juntos ou tem uma ideia para discutir?",
-    "builtWith": "Construído com Next.js, Tailwind e muito café."
+    "role": "Desenvolvedor Full Stack Sênior"
   },
   "caseStudy": {
     "title": "Estudo de Caso",
@@ -169,15 +144,13 @@
       "features": "Principais funcionalidades",
       "challenges": "Desafios encontrados",
       "readme": "README / Detalhamento técnico",
-      "aiRole": "Como a IA entra no projeto",
-      "demos": "Demo e código-fonte",
       "learnings": "Resultados e aprendizados",
       "nextSteps": "Próximos passos",
       "relatedProjects": "Outros projetos",
       "viewDemo": "Ver demo",
-      "viewSource": "Ver código",
-      "relatedProjectsEyebrow": "Relacionados"
-    }
+      "viewSource": "Ver código"
+    },
+    "backToProjects": "cd ../projetos"
   },
   "admin": {
     "nav": {
@@ -413,19 +386,11 @@
     }
   },
   "buildNotes": {
-    "eyebrow": "Build Notes",
+    "eyebrow": "Notas",
     "title": "Notas de construção",
-    "description": "Raciocínio técnico, decisões de arquitetura e lições aprendidas na construção de produtos reais.",
-    "notFound": "Post não encontrado.",
-    "empty": "Nenhum post publicado ainda.",
-    "readMore": "Ler post",
-    "readingTime": "{minutes} min de leitura",
-    "minutes": "min",
-    "publishedOn": "Publicado em",
-    "tags": "Tags",
-    "translatedTo": "Traduzido para",
-    "viewIn": "Ver em",
-    "related": "Posts relacionados",
+    "description": "Raciocínio técnico, decisões de arquitetura e lições de construir produtos reais. Escrito para quem também constrói.",
+    "empty": "Nenhuma nota encontrada.",
+    "related": "Notas relacionadas",
     "filters": {
       "all": "Todos",
       "architecture": "Arquitetura",
@@ -438,24 +403,31 @@
       "experiment": "Experimentos",
       "deploy": "Deploy",
       "performance": "Performance"
-    }
+    },
+    "minutesShort": "{minutes} min",
+    "searchPlaceholder": "Buscar em {count} notas…",
+    "count": "{count, plural, one {# nota} other {# notas}}",
+    "backToNotes": "cd ../notas",
+    "adjacentNav": "Navegação entre notas",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "onThisPage": "Nesta página"
   },
   "about": {
-    "title": "Sobre Alex Santos",
-    "description": "Fullstack developer com mentalidade de produto e foco em IA aplicada — bio, perfis de vaga, experiência e perguntas frequentes.",
-    "eyebrow": "Sobre",
+    "title": "Sobre",
+    "description": "Alex Santos, desenvolvedor full stack sênior: como trabalho, stack, experiência e contato.",
+    "intro": "Desenvolvedor full stack sênior com mentalidade de produto.",
     "approachEyebrow": "Abordagem",
     "approachTitle": "Como eu trabalho",
-    "rolesEyebrow": "Tipos de vaga",
-    "rolesTitle": "Onde costumo me encaixar",
-    "rolesDescription": "Tipos de posições para os quais o perfil do Alex faz mais sentido — definidos por ele mesmo no admin do site.",
     "experienceEyebrow": "Experiência",
-    "experienceTitle": "Trajetória profissional",
+    "experienceTitle": "Trajetória",
     "faqEyebrow": "FAQ",
     "faqTitle": "Perguntas frequentes",
-    "ctaTitle": "Vamos construir algo juntos?",
-    "ctaDescription": "Disponível para freelance, contrato e posições remotas. Responda em até 48 horas úteis.",
-    "ctaPrimary": "Entrar em contato",
-    "ctaSecondary": "Ver Recruiter Mode"
+    "eyebrow": "Sobre"
+  },
+  "theme": {
+    "label": "Tema",
+    "noir": "Noir",
+    "paper": "Paper"
   }
 }

@@ -41,7 +41,7 @@ export default async function EditTechnologyPage({
           Tecnologias
         </Link>
         <h1 className="text-2xl font-bold tracking-tight text-white">
-          Editar — <span className="text-violet-400">{technology.name}</span>
+          Editar — <span className="text-primary">{technology.name}</span>
         </h1>
       </div>
 

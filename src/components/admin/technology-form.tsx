@@ -99,7 +99,7 @@ export function TechnologyForm({ technologyId, defaultValues }: TechnologyFormPr
             id="slug"
             {...register("slug")}
             placeholder="next-js"
-            className="border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-violet-500/40"
+            className="border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-primary/40"
           />
           {errors.slug && (
             <p className="text-[11px] text-red-400">{errors.slug.message}</p>
@@ -114,7 +114,7 @@ export function TechnologyForm({ technologyId, defaultValues }: TechnologyFormPr
             id="name"
             {...register("name")}
             placeholder="Next.js"
-            className="border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-violet-500/40"
+            className="border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-primary/40"
           />
           {errors.name && (
             <p className="text-[11px] text-red-400">{errors.name.message}</p>
@@ -132,7 +132,7 @@ export function TechnologyForm({ technologyId, defaultValues }: TechnologyFormPr
             value={watchedCategory}
             onValueChange={(v) => setValue("category", v as TechnologyFormValues["category"])}
           >
-            <SelectTrigger className="border-white/[0.08] bg-white/[0.03] text-white/90 focus:ring-violet-500/40">
+            <SelectTrigger className="border-white/[0.08] bg-white/[0.03] text-white/90 focus:ring-primary/40">
               <SelectValue placeholder="Selecionar categoria" />
             </SelectTrigger>
             <SelectContent className="border-white/[0.08] bg-[#111118] text-white">
@@ -156,7 +156,7 @@ export function TechnologyForm({ technologyId, defaultValues }: TechnologyFormPr
             value={watchedLevel}
             onValueChange={(v) => setValue("experienceLevel", v as TechnologyFormValues["experienceLevel"])}
           >
-            <SelectTrigger className="border-white/[0.08] bg-white/[0.03] text-white/90 focus:ring-violet-500/40">
+            <SelectTrigger className="border-white/[0.08] bg-white/[0.03] text-white/90 focus:ring-primary/40">
               <SelectValue placeholder="Selecionar nível" />
             </SelectTrigger>
             <SelectContent className="border-white/[0.08] bg-[#111118] text-white">
@@ -182,7 +182,7 @@ export function TechnologyForm({ technologyId, defaultValues }: TechnologyFormPr
           id="icon"
           {...register("icon")}
           placeholder="SiNextdotjs  ou  https://cdn.example.com/logo.svg"
-          className="border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-violet-500/40"
+          className="border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-primary/40"
         />
         <p className="text-[11px] text-white/30">
           Aceita nome de ícone Simple Icons (ex: <code className="font-mono">SiNextdotjs</code>) ou URL de imagem. Usado pela página pública de Stack.
@@ -199,7 +199,7 @@ export function TechnologyForm({ technologyId, defaultValues }: TechnologyFormPr
           {...register("description")}
           rows={3}
           placeholder="Breve descrição do uso desta tecnologia..."
-          className="border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-violet-500/40 resize-none"
+          className="border-white/[0.08] bg-white/[0.03] text-white/90 placeholder:text-white/20 focus-visible:ring-primary/40 resize-none"
         />
       </div>
 
@@ -209,8 +209,8 @@ export function TechnologyForm({ technologyId, defaultValues }: TechnologyFormPr
           type="submit"
           disabled={isPending}
           className={cn(
-            "rounded-lg bg-violet-600 px-5 py-2 text-sm font-medium text-white transition-colors",
-            isPending ? "opacity-50 cursor-not-allowed" : "hover:bg-violet-700"
+            "rounded-lg bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-colors",
+            isPending ? "opacity-50 cursor-not-allowed" : "hover:bg-primary/85"
           )}
         >
           {isPending ? "Salvando..." : "Salvar tecnologia"}
