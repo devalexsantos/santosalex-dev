@@ -12,24 +12,20 @@ deploy.
 
 ## 1. Services to create
 
-Create three services inside the **same EasyPanel project** so they reach each
+Create two services inside the **same EasyPanel project** so they reach each
 other over the internal network.
 
 ### a) PostgreSQL — ⚠️ must be pgvector
 
-> The first migration runs `CREATE EXTENSION "vector"` and uses `vector(1536)`
-> columns for the RAG/chatbot embeddings. **A plain Postgres image makes the
-> deploy fail on boot.**
+> The first migration runs `CREATE EXTENSION "vector"` (from the former AI
+> features; a later migration drops it again). Replaying the migration history
+> still needs the extension, so **a plain Postgres image makes the deploy fail
+> on boot.**
 
 - Create a Postgres service and set the image to **`pgvector/pgvector:pg17`**.
 - Note the credentials and the internal host (e.g. `myproject_postgres`).
 
-### b) Redis
-
-- Use the Redis template (image `redis:7-alpine` is fine).
-- Used for chat rate limiting. Note the internal host (e.g. `myproject_redis`).
-
-### c) App
+### b) App
 
 - Create an **App** service from the GitHub repo
   `devalexsantos/santosalex-dev` (build via the included `Dockerfile`).
@@ -45,21 +41,11 @@ Generate fresh secrets for production.
 
 ```
 DATABASE_URL=postgresql://<user>:<pass>@<internal-postgres-host>:5432/<db>
-REDIS_URL=redis://<internal-redis-host>:6379
 APP_URL=https://your-domain.com
 NODE_ENV=production
 
 ADMIN_PASSWORD=<strong value>
 SESSION_SECRET=<new strong random value>
-
-AI_PROVIDER=<as in .env>
-OPENAI_API_KEY=<...>
-AI_CHAT_MODEL=<...>
-AI_EMBEDDING_MODEL=<...>
-AI_EMBEDDING_DIMENSIONS=1536
-
-CHAT_DAILY_LIMIT=<...>
-CHAT_MINUTE_LIMIT=<...>
 
 AWS_REGION=<...>
 AWS_ACCESS_KEY_ID=<...>
@@ -68,8 +54,8 @@ AWS_S3_BUCKET=<...>
 ```
 
 Notes:
-- `DATABASE_URL` / `REDIS_URL` use the **internal hostnames** EasyPanel shows
-  for each service.
+- `DATABASE_URL` uses the **internal hostname** EasyPanel shows for the
+  Postgres service.
 - Keep the **same `AWS_S3_BUCKET`** as local: uploaded project images are
   stored as S3 URLs in the database, so the files already exist in the bucket
   and load directly (bucket must allow public reads).
@@ -78,12 +64,12 @@ Notes:
 
 ## 3. Deploy order
 
-1. Start **PostgreSQL (pgvector)** and **Redis**.
+1. Start **PostgreSQL (pgvector)**.
 2. Deploy the **App** with the env vars above. On boot it runs
-   `prisma migrate deploy`, creating the schema + the `vector` extension.
+   `prisma migrate deploy`, creating the schema.
    Confirm the app is up at your domain (it will have no content yet).
 3. Load the data — see section 4.
-4. Verify: open `/pt-BR/projects`, the project gallery, and the chatbot.
+4. Verify: open `/pt-BR/projects`, the project gallery and `/pt-BR/build-notes`.
 
 ---
 
@@ -91,8 +77,7 @@ Notes:
 
 The `prisma/seed.ts` script only recreates Technologies, a few Projects and the
 Posts. It does **not** recreate your Profile, FAQs, Experiences, Role Types, the
-full project list, or the chatbot embeddings (those were entered via the admin /
-generated via OpenAI). To guarantee **all** current data, dump and restore the
+or the full project list (those were entered via the admin). To guarantee **all** current data, dump and restore the
 database.
 
 ### Step 1 — generate the data dump (local machine)
@@ -107,8 +92,7 @@ This writes `portfolio_data_<timestamp>.sql` at the repo root. It is **data
 only** (the production schema is created by migrations), runs `pg_dump` inside
 the compose container (matching client/server version), excludes
 `_prisma_migrations`, and uses `--disable-triggers` so foreign keys restore in
-any order. The embeddings (`AiChunk.embedding`, `vector(1536)`) are included, so
-the chatbot works immediately in production with no OpenAI re-indexing.
+any order.
 
 ### Step 2 — restore into production
 
@@ -142,7 +126,7 @@ The restore appends rows. If you need to re-run it, reset the data first
 
 ```sql
 TRUNCATE TABLE
-  "AiChunk","AiDocument","AiChatMessage","AiFeedback","ContactMessage",
+  "ContactMessage",
   "ProjectImage","ProjectStack","ProjectFeature","ProjectDecision",
   "Project","Post","ProfileFaq","ProfileExperience","ProfileRoleType",
   "Profile","Technology","UserAdmin"
@@ -172,7 +156,3 @@ manual migration step needed.
 - **Gallery / cover images 403 or broken** → the S3 bucket isn't serving objects
   publicly. Add a bucket policy granting public `s3:GetObject` (and check Block
   Public Access).
-- **Chatbot returns "not enough context"** → embeddings missing. Either the dump
-  didn't include `AiChunk`/`AiDocument`, or you seeded instead of restoring. Run
-  the dump/restore, or regenerate with
-  `npx tsx scripts/backfill-ai-documents.ts && npx tsx scripts/index-pending-documents.ts`.

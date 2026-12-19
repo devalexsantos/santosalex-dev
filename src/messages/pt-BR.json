@@ -1,56 +1,39 @@
 {
   "common": {
     "siteName": "Alex Santos",
-    "tagline": "Fullstack Developer com mentalidade de produto e foco em IA"
+    "tagline": "Desenvolvedor full stack sênior. Escrevo sobre arquitetura, decisões técnicas e o que aprendo construindo software de verdade."
   },
   "nav": {
+    "home": "Home",
+    "notes": "Notas",
     "projects": "Projetos",
-    "buildNotes": "Build Notes",
-    "stack": "Stack",
-    "howIBuild": "Como Construo",
     "about": "Sobre",
-    "recruiterMode": "Modo Recrutador",
-    "contact": "Contato",
-    "askAi": "Perguntar à IA"
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
   },
   "home": {
-    "badge": "Disponível para projetos",
-    "eyebrow": "Fullstack Developer",
-    "title": "Desenvolvedor Fullstack criando",
-    "titleAccent": "SaaS, experiências com IA e aplicações web escaláveis.",
-    "subtitle": "Transformo ideias em produtos reais usando Next.js, TypeScript, Node.js, Postgres, pgvector, Docker e integrações inteligentes com IA.",
-    "ctaProjects": "Ver projetos",
-    "ctaChat": "Perguntar à IA",
-    "ctaContact": "Entrar em contato",
-    "ctaBuildNotes": "Ler Build Notes",
-    "statusLabel": "Disponível para novos projetos",
-    "statusDot": "Aberto a oportunidades",
-    "bento": {
-      "featuredProject": "Projeto em Destaque",
-      "stackSnapshot": "Stack Principal",
-      "stackSnapshotDesc": "As tecnologias que uso no dia a dia para construir produtos reais.",
-      "buildNotes": "Build Notes",
-      "buildNotesDesc": "Raciocínio técnico, arquitetura e decisões de produto.",
-      "fullstack": "Fullstack",
-      "fullstackDesc": "Frontend, backend, banco de dados, deploy — o pacote completo.",
-      "comingSoon": "Em breve",
-      "recruiterModeLabel": "Recruiter Mode",
-      "recruiterModeTitle": "Resumo personalizado por vaga",
-      "recruiterModeDesc": "Recrutador escolhe o tipo de vaga e a IA gera um resumo do perfil em segundos.",
-      "recruiterModeCta": "Experimentar"
-    },
-    "sections": {
-      "featuredProjects": "Projetos em Destaque",
-      "featuredProjectsDesc": "Produtos reais que construí do zero — com stack moderna, arquitetura pensada e mentalidade de produto.",
-      "viewAll": "Ver todos",
-      "empty": "Projetos em breve"
-    },
-    "heroBadge": "Fullstack Dev"
+    "metaTitle": "Desenvolvedor Full Stack Sênior",
+    "pill": "notas · projetos · decisões técnicas",
+    "title": "Software bem construído, decisões bem documentadas.",
+    "subtitle": "Sou desenvolvedor full stack sênior (TypeScript, React, Next.js, Node). Aqui documento arquitetura, trade-offs e lições de produtos que levei até produção.",
+    "ctaNotes": "Ler notas",
+    "ctaProjects": "Projetos",
+    "terminalRole": "desenvolvedor full stack sênior",
+    "terminalNoNotes": "(em breve)",
+    "notesEyebrow": "Últimas notas",
+    "notesTitle": "Notas de construção",
+    "notesDescription": "Raciocínio técnico, decisões de arquitetura e o que deu errado no caminho.",
+    "viewAllNotes": "todas as notas",
+    "projectsEyebrow": "Projetos",
+    "projectsTitle": "Projetos selecionados",
+    "projectsDescription": "Estudos de caso com problema, arquitetura, decisões e aprendizados.",
+    "viewAllProjects": "todos os projetos",
+    "projectsEmpty": "Projetos em breve."
   },
   "projects": {
-    "eyebrow": "Portfolio",
+    "eyebrow": "Projetos",
     "title": "Projetos",
-    "description": "Produtos reais, experimentos técnicos e estudos de caso. Cada projeto reflete uma decisão de produto e uma escolha de arquitetura.",
+    "description": "Produtos reais e experimentos técnicos, cada um documentado como estudo de caso: problema, arquitetura, decisões e aprendizados.",
     "filters": {
       "all": "Todos",
       "saas": "SaaS",
@@ -62,12 +45,13 @@
       "experiment": "Experimentos",
       "featured": "Destaques"
     },
-    "empty": "Nada encontrado nessa categoria."
+    "empty": "Nada encontrado nessa categoria.",
+    "count": "{count, plural, =1 {# projeto} other {# projetos}}"
   },
   "stack": {
-    "eyebrow": "Tecnologias",
-    "title": "Minha Stack",
-    "description": "As ferramentas que uso para construir produtos reais — escolhidas por produtividade, confiabilidade e capacidade de ir do MVP à produção.",
+    "eyebrow": "Stack",
+    "title": "Ferramentas do dia a dia",
+    "description": "O que uso para levar produtos do MVP à produção, com o nível de experiência em cada uma.",
     "categories": {
       "frontend": "Frontend",
       "backend": "Backend",
@@ -90,10 +74,8 @@
   },
   "howIBuild": {
     "eyebrow": "Processo",
-    "title": "Como eu construo produtos",
-    "description": "Não sou apenas um dev que escreve código. Penso produto, arquitetura e negócio — do problema à solução em produção.",
-    "cta": "Vamos trabalhar juntos?",
-    "ctaLink": "Entrar em contato",
+    "title": "Como construo",
+    "description": "Do problema à produção, em dez etapas.",
     "steps": {
       "1": {
         "title": "Descoberta do problema",
@@ -135,27 +117,17 @@
         "title": "Iteração com base em feedback",
         "description": "Após o lançamento, monitoro métricas, coleto feedback e itero. Um produto lançado que aprende vale muito mais do que um produto perfeito que nunca sai."
       }
-    },
-    "ctaBody": "Vamos transformar essa ideia em um produto real? Mando a primeira resposta em até 48 horas úteis."
+    }
   },
   "contact": {
     "eyebrow": "Contato",
-    "title": "Vamos conversar",
-    "description": "Aberto a projetos freelance, posições fulltime e conversas sobre produto, arquitetura e IA. Se tem algo interessante em mente, me manda uma mensagem.",
-    "emailCta": "Ou me manda um email",
+    "title": "Fale comigo",
+    "description": "Para conversar sobre arquitetura, produto ou algo que você leu aqui, o email é o melhor caminho.",
     "copyEmail": "Copiar email",
-    "copyEmailDone": "Copiado!",
-    "emailMe": "Enviar email",
-    "openProfile": "Ver perfil",
-    "availability": "Disponibilidade",
-    "availabilityBody": "Atualmente disponível para projetos freelance e posições remotas como Fullstack Developer, Product Engineer ou AI Engineer. Prefiro trabalhar com produtos que têm visão clara, stack moderna e cultura de qualidade."
+    "copyEmailDone": "Copiado!"
   },
   "footer": {
-    "rights": "Todos os direitos reservados.",
-    "navigation": "Navegação",
-    "contactTitle": "Contato",
-    "contactText": "Quer trabalhar juntos ou tem uma ideia para discutir?",
-    "builtWith": "Construído com Next.js, Tailwind e muito café."
+    "role": "Desenvolvedor Full Stack Sênior"
   },
   "caseStudy": {
     "title": "Estudo de Caso",
@@ -172,18 +144,13 @@
       "features": "Principais funcionalidades",
       "challenges": "Desafios encontrados",
       "readme": "README / Detalhamento técnico",
-      "aiRole": "Como a IA entra no projeto",
-      "demos": "Demo e código-fonte",
       "learnings": "Resultados e aprendizados",
       "nextSteps": "Próximos passos",
-      "askAi": "Pergunte à IA sobre {projectTitle}",
-      "askAiPlaceholder": "O que você gostaria de saber sobre este projeto?",
-      "askAiSoon": "Disponível na Fase 5",
       "relatedProjects": "Outros projetos",
       "viewDemo": "Ver demo",
-      "viewSource": "Ver código",
-      "relatedProjectsEyebrow": "Relacionados"
-    }
+      "viewSource": "Ver código"
+    },
+    "backToProjects": "cd ../projetos"
   },
   "admin": {
     "nav": {
@@ -312,10 +279,7 @@
         "translated": "Traduzido (não revisado)",
         "reviewed": "Revisado"
       },
-      "generateButton": "Gerar tradução com IA",
       "translating": "Traduzindo...",
-      "generateError": "Erro ao traduzir com a OpenAI. Tente novamente.",
-      "generateSuccess": "Tradução gerada! Revise e salve quando estiver pronto.",
       "markReviewed": "Marcar como revisado ao salvar",
       "reviewedHint": "o status será atualizado para Revisado",
       "disabledNew": "Salve o projeto primeiro para habilitar a tradução."
@@ -353,54 +317,6 @@
         "intermediate": "Intermediário",
         "advanced": "Avançado",
         "expert": "Expert"
-      }
-    },
-    "aiDocuments": {
-      "title": "AI Documents",
-      "new": "Novo documento",
-      "edit": "Editar documento",
-      "saveSuccess": "Documento salvo com sucesso.",
-      "deleteSuccess": "Documento excluído.",
-      "deleteConfirm": "Tem certeza que deseja excluir este documento? Todos os chunks e embeddings associados serão removidos.",
-      "reindex": "Marcar para re-indexação",
-      "reindexAll": "Re-indexar todos pendentes",
-      "reindexHint": "A pipeline de embeddings será executada na Fase 5. Marcar como pendente já agora deixa o documento na fila correta.",
-      "fields": {
-        "title": "Título",
-        "sourceType": "Tipo de fonte",
-        "sourceId": "Source ID",
-        "locale": "Locale",
-        "content": "Conteúdo (Markdown)",
-        "metadata": "Metadata (JSON)"
-      },
-      "sourceTypes": {
-        "project": "Projeto",
-        "post": "Post",
-        "profile": "Perfil",
-        "experience": "Experiência",
-        "faq": "FAQ",
-        "page": "Página"
-      },
-      "locales": {
-        "pt-BR": "Português (pt-BR)",
-        "en": "English (en)"
-      },
-      "indexedStatus": {
-        "indexed": "Indexado",
-        "pending": "Pendente"
-      }
-    },
-    "chatLogs": {
-      "title": "Chat Logs",
-      "empty": "Nenhuma conversa registrada ainda — a fase 5 (RAG / chat público) ainda não foi implementada.",
-      "messageCount": "mensagens",
-      "firstMessage": "Primeira mensagem",
-      "feedbackCount": "Feedbacks",
-      "sessionTranscript": "Transcrição",
-      "role": {
-        "user": "Usuário",
-        "assistant": "Assistente",
-        "system": "Sistema"
       }
     },
     "profile": {
@@ -465,55 +381,16 @@
         "generalTab": "Campos que não dependem de idioma. Textos bilíngues ficam nas abas PT-BR e EN.",
         "ptBRTab": "Conteúdo fonte em português. Preencha aqui primeiro, depois espelhe na aba EN.",
         "enTab": "Versão em inglês. Adapte naturalmente — não traduza palavra por palavra.",
-        "saveHint": "O perfil alimenta o assistente de IA diretamente — salvar re-indexa o conteúdo.",
         "addInPtBR": "Adicione na aba PT-BR primeiro."
       }
     }
   },
-  "chat": {
-    "title": "Pergunte à IA",
-    "disclaimer": "Powered by AI · Sempre revise as respostas",
-    "emptyTitle": "Olá! Sou o assistente do portfólio do Alex.",
-    "emptySubtitle": "Pergunte sobre projetos, stack, experiências ou qualquer coisa que queira saber.",
-    "send": "Enviar",
-    "clear": "Limpar conversa",
-    "loading": "Pensando...",
-    "error": "Ocorreu um erro. Tente novamente.",
-    "rateLimit": "Você atingiu o limite de uso. Tente novamente em breve.",
-    "sourceHint": "Perguntando sobre este projeto",
-    "placeholder": "Faça uma pergunta sobre o Alex...",
-    "suggestions": {
-      "1": "Qual projeto usa IA?",
-      "2": "Como é a stack técnica?",
-      "3": "Conte sobre o AdvLink",
-      "4": "Para qual tipo de vaga ele se encaixa?"
-    }
-  },
-  "projectIntelligence": {
-    "title": "Pergunte à IA sobre este projeto",
-    "subtitle": "Faça perguntas técnicas sobre este projeto — stack, decisões, desafios e mais.",
-    "suggestions": {
-      "1": "Qual foi o maior desafio técnico?",
-      "2": "Como esse projeto escala?",
-      "3": "Por que essa stack foi escolhida?",
-      "4": "Como a IA é usada aqui?",
-      "5": "Que melhorias futuras seriam feitas?"
-    }
-  },
   "buildNotes": {
-    "eyebrow": "Build Notes",
+    "eyebrow": "Notas",
     "title": "Notas de construção",
-    "description": "Raciocínio técnico, decisões de arquitetura e lições aprendidas na construção de produtos reais.",
-    "notFound": "Post não encontrado.",
-    "empty": "Nenhum post publicado ainda.",
-    "readMore": "Ler post",
-    "readingTime": "{minutes} min de leitura",
-    "minutes": "min",
-    "publishedOn": "Publicado em",
-    "tags": "Tags",
-    "translatedTo": "Traduzido para",
-    "viewIn": "Ver em",
-    "related": "Posts relacionados",
+    "description": "Raciocínio técnico, decisões de arquitetura e lições de construir produtos reais. Escrito para quem também constrói.",
+    "empty": "Nenhuma nota encontrada.",
+    "related": "Notas relacionadas",
     "filters": {
       "all": "Todos",
       "architecture": "Arquitetura",
@@ -526,63 +403,231 @@
       "experiment": "Experimentos",
       "deploy": "Deploy",
       "performance": "Performance"
-    }
-  },
-  "recruiter": {
-    "eyebrow": "Recruiter Mode",
-    "title": "Veja Alex pela lente da",
-    "titleAccent": "vaga que você está contratando",
-    "subtitle": "Escolha um tipo de vaga e a IA gera um resumo personalizado do perfil do Alex — com pontos fortes, projetos relevantes e por que ele pode encaixar.",
-    "pickRole": "Escolha a vaga",
-    "pickRoleHint": "Selecione um tipo abaixo para começar.",
-    "generating": "Gerando resumo personalizado…",
-    "regenerate": "Trocar vaga",
-    "error": "Ocorreu um erro ao gerar o resumo. Tente novamente.",
-    "rateLimit": "Limite de uso atingido. Tente novamente em alguns minutos.",
-    "disclaimer": "Resumo gerado por IA usando RAG sobre o conteúdo cadastrado por Alex.",
-    "roles": {
-      "frontend-developer": {
-        "label": "Frontend Developer",
-        "description": "Interfaces modernas com React, Next.js, TypeScript e design system"
-      },
-      "fullstack-developer": {
-        "label": "Fullstack Developer",
-        "description": "Frontend + backend + banco + deploy em um único builder"
-      },
-      "product-engineer": {
-        "label": "Product Engineer",
-        "description": "Pensa produto, hipótese e métrica antes de codar"
-      },
-      "ai-engineer": {
-        "label": "AI Engineer",
-        "description": "RAG, embeddings, pgvector, LLMs e prompt engineering aplicado"
-      },
-      "saas-builder": {
-        "label": "SaaS Builder",
-        "description": "MVPs com Stripe, multi-tenant, billing e onboarding"
-      },
-      "startup-developer": {
-        "label": "Startup Developer",
-        "description": "Lean, scrappy, end-to-end ownership de produto"
-      }
-    }
+    },
+    "minutesShort": "{minutes} min",
+    "searchPlaceholder": "Buscar em {count} notas…",
+    "count": "{count, plural, =1 {# nota} other {# notas}}",
+    "backToNotes": "cd ../notas",
+    "adjacentNav": "Navegação entre notas",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "onThisPage": "Nesta página"
   },
   "about": {
-    "title": "Sobre Alex Santos",
-    "description": "Fullstack developer com mentalidade de produto e foco em IA aplicada — bio, perfis de vaga, experiência e perguntas frequentes.",
-    "eyebrow": "Sobre",
+    "title": "Sobre",
+    "description": "Alex Santos, desenvolvedor full stack sênior: como trabalho, stack, experiência e contato.",
+    "intro": "Desenvolvedor full stack sênior com mentalidade de produto.",
     "approachEyebrow": "Abordagem",
     "approachTitle": "Como eu trabalho",
-    "rolesEyebrow": "Tipos de vaga",
-    "rolesTitle": "Onde costumo me encaixar",
-    "rolesDescription": "Tipos de posições para os quais o perfil do Alex faz mais sentido — definidos por ele mesmo no admin do site.",
     "experienceEyebrow": "Experiência",
-    "experienceTitle": "Trajetória profissional",
+    "experienceTitle": "Trajetória",
     "faqEyebrow": "FAQ",
     "faqTitle": "Perguntas frequentes",
-    "ctaTitle": "Vamos construir algo juntos?",
-    "ctaDescription": "Disponível para freelance, contrato e posições remotas. Responda em até 48 horas úteis.",
-    "ctaPrimary": "Entrar em contato",
-    "ctaSecondary": "Ver Recruiter Mode"
+    "eyebrow": "Sobre"
+  },
+  "theme": {
+    "label": "Tema",
+    "noir": "Noir",
+    "paper": "Paper"
+  },
+  "notFound": {
+    "path": "./página",
+    "error": "no such file or directory",
+    "title": "Página não encontrada",
+    "description": "O endereço pode ter mudado ou a página ainda é um rascunho.",
+    "home": "Voltar ao início",
+    "notes": "Ver notas"
+  },
+  "claudin": {
+    "metaTitle": "ClaudIn — para onde foram os seus tokens no Claude Code",
+    "metaDescription": "Plugin gratuito e open source do Claude Code que lê o histórico local e mostra para onde foram os tokens e como gastar menos, num relatório HTML no seu computador.",
+    "eyebrow": "Open source · plugin do Claude Code",
+    "meta": "v{version} · {license} · PT-BR e EN",
+    "tagline": "O Claude fez o trabalho. O ClaudIn mostra para onde foram os tokens, e como gastar menos.",
+    "intro": "Um plugin que eu criei e mantenho. Ele lê o histórico do Claude Code no seu computador e devolve, em palavras simples, quanto do seu uso dá para economizar, como, e se deu certo.",
+    "ctaRepo": "Ver no GitHub",
+    "ctaInstall": "Instalar",
+    "ctaIssues": "Abrir uma issue",
+    "disclaimer": "O ClaudIn é um projeto independente. Não é feito, endossado nem mantido pela Anthropic. Claude e Claude Code são marcas da Anthropic, PBC. As imagens desta página usam dados de exemplo, inventados.",
+    "featured": {
+      "eyebrow": "Em destaque · open source",
+      "body": "Um plugin do Claude Code que eu criei: lê o histórico local e mostra quanto do seu uso dá para economizar, com ações concretas e a medição de antes e depois. Sem rede, sem conta, sem mexer na pasta do Claude.",
+      "cta": "Conhecer o projeto"
+    },
+    "stats": {
+      "network": {
+        "value": "0",
+        "label": "conexões de rede"
+      },
+      "folder": {
+        "value": "0",
+        "label": "mudanças na pasta do Claude"
+      },
+      "command": {
+        "value": "1",
+        "label": "comando"
+      },
+      "languages": {
+        "value": "2",
+        "label": "idiomas"
+      }
+    },
+    "terminal": {
+      "sample": "dados de exemplo",
+      "scope": "08/12 a 14/12 · todos os projetos desta máquina",
+      "tokens": "Uso de tokens",
+      "pace": "Ritmo",
+      "safety": "Segurança",
+      "green": "VERDE",
+      "red": "VERMELHO",
+      "firstLabel": "Faça primeiro:",
+      "first": "Confirmar antes de mexer em servidor",
+      "last7": "Últimos 7 dias: 80 pedidos à IA",
+      "tokensTotal": "3,4 milhões de tokens",
+      "aiHint": "Para ter insights com IA sem pergunta:",
+      "report": "Relatório:"
+    },
+    "shots": {
+      "report": "O início do relatório do ClaudIn: dá para economizar pelo menos 32% do uso, com a ação que mais economiza, uma conversa por tarefa. Abaixo, três notas: Uso de tokens, Ritmo e Segurança.",
+      "howItWorks": "Diagrama de como o ClaudIn funciona: o histórico entra, um programa conta no seu computador, o relatório sai. Os insights com IA só rodam depois do seu sim, no seu próprio Claude."
+    },
+    "problem": {
+      "title": "O problema",
+      "p1": "O limite do plano está perto, a semana nem acabou, e ninguém sabe dizer para onde foram os tokens.",
+      "p2": "O Claude Code anota tudo: cada pedido, cada conversa, cada regra em que você clicou \"sempre permitir\". Só que não anota para gente ler, e apaga o histórico depois de uns 30 dias.",
+      "p3": "O ClaudIn lê esse histórico no seu computador e responde três perguntas: quanto do meu uso dá para economizar, como, e se deu certo."
+    },
+    "features": {
+      "title": "O que ele mostra",
+      "tokens": {
+        "title": "Para onde vão os tokens",
+        "body": "Quanto do limite da semana você já usou e, nesse ritmo, onde a semana termina. O uso dividido pelo que o programa consegue medir: conversas longas, cache refeito depois de pausa, agentes auxiliares.",
+        "alt": "A página de Uso de tokens: 62% do limite da semana já usados e, nesse ritmo, a semana chega a 96% antes de zerar."
+      },
+      "actions": {
+        "title": "Ações, em porcentagem do seu uso",
+        "body": "Cada ação diz o que foi encontrado, por que importa, o que fazer, o risco, como desfazer e quanto economiza. A que mais economiza vai para o topo. Nada de dólar no destaque: a pergunta é sempre \"quanto isso economiza?\".",
+        "alt": "A página de Ações: uma conversa por tarefa, risco baixo, economia estimada de pelo menos 32% do uso."
+      },
+      "overTime": {
+        "title": "Deu certo?",
+        "body": "Marque uma ação com /claudin done 1. O relatório marca o dia com uma linha tracejada e passa a medir quanto o seu uso por dia de trabalho caiu. Um resumo diário fica guardado além dos 30 dias que o Claude Code mantém.",
+        "alt": "A página de evolução: o uso por dia de trabalho cai de 367 mil para 47 mil tokens depois da linha que marca a ação feita."
+      },
+      "pace": {
+        "title": "Seu ritmo",
+        "body": "Em que dias você trabalhou e como o tempo se dividiu entre a IA pensando, comandos rodando e você.",
+        "alt": "Seu ritmo de uso: 6 dias de trabalho em 7, com o tempo dividido entre IA pensando, comandos rodando e você."
+      },
+      "safety": {
+        "title": "Segurança, em palavras simples",
+        "body": "O que a IA pode fazer sem perguntar, o que ela fez que é difícil de desfazer, e chaves que apareceram onde não deviam. Mostra o tipo, o arquivo e a linha de uma provável chave, nunca o valor. E nunca diz que algo está seguro.",
+        "alt": "A página de Segurança, com nota vermelha: uma conversa com as confirmações desligadas e regras que liberam programas inteiros sem perguntar."
+      }
+    },
+    "how": {
+      "title": "Como funciona",
+      "caption": "o caminho dos dados, com e sem os insights com IA",
+      "steps": {
+        "read": {
+          "title": "Ele lê",
+          "body": "O histórico e as configurações do Claude Code em ~/.claude/, no seu computador. Nunca altera nada lá."
+        },
+        "count": {
+          "title": "Um programa conta",
+          "body": "Tokens, porcentagem do uso, parte do limite do plano, conversas, configurações arriscadas. Nenhum número vem de uma IA."
+        },
+        "write": {
+          "title": "Ele grava o relatório",
+          "body": "Um arquivo HTML autocontido em ~/.claudin/, aberto no navegador. Sem servidor, sem conta, sem rede."
+        },
+        "ai": {
+          "title": "Se você quiser, o seu Claude comenta",
+          "body": "Antes, um painel mostra os dias que vai ler e uma estimativa em tokens. Com o seu sim, o seu próprio Claude acrescenta notas curtas, marcadas \"escrito por IA\". O relatório funciona sem elas."
+        }
+      }
+    },
+    "decisions": {
+      "title": "Decisões técnicas",
+      "intro": "O ClaudIn tem um log com mais de 60 decisões registradas, cada uma com o porquê. Estas são as que definem o produto.",
+      "why": "Por quê:",
+      "items": {
+        "deterministic": {
+          "title": "Todo número vem de um programa",
+          "what": "A IA nomeia assuntos e escreve explicações. Nunca conta, nunca dá nota, nunca estima ganho.",
+          "why": "Medir perguntando à IA custou cerca de 0,9 milhão de tokens num teste, e cada resposta contava diferente."
+        },
+        "freeToMeasure": {
+          "title": "Medir não custa tokens",
+          "what": "O comando não abre um turno de IA, e o Claude nunca lê a saída dele.",
+          "why": "Um produto que ensina a gastar menos tokens não pode gastar tokens para medir."
+        },
+        "noNetwork": {
+          "title": "Zero conexões de rede",
+          "what": "Um único arquivo chama o modelo, e só o do próprio usuário, com consentimento. Nenhum dado vai para servidor nosso.",
+          "why": "Um mod não tem sandbox. A confiança vem de prometer pouco e provar: uma lista fechada de chamadas, conferida por teste."
+        },
+        "noRuntime": {
+          "title": "Roda dentro do Claude Code",
+          "what": "TypeScript publicado como está, sem bundler e sem dependências. Quem usa não precisa de Node nem de terminal.",
+          "why": "Qualquer pessoa que instala consegue ler o código, e o Claude Code carrega .ts direto."
+        },
+        "pureCore": {
+          "title": "Núcleo puro, efeitos na borda",
+          "what": "Só as camadas app/ e io/ recebem o objeto da API do Claude Code. Parse, métricas, notas e relatório são funções puras.",
+          "why": "A análise estática do Claude Code exige isso, e um teste garante. De quebra, o núcleo roda igual em Node nos testes."
+        },
+        "readOnly": {
+          "title": "Só leitura",
+          "what": "O ClaudIn não aplica ações: mostra os passos. Só grava na própria pasta, ~/.claudin/.",
+          "why": "Mudar permissões é mexer num controle de segurança. A promessa é só ler."
+        },
+        "worksWithoutAi": {
+          "title": "Funciona sem IA",
+          "what": "Primeiro os números, depois a IA: o relatório abre na hora e se atualiza quando as análises terminam. Tudo que a IA escreve é marcado e pode ser escondido.",
+          "why": "A empresa pode bloquear o modelo, o limite pode estar perto, e a IA erra."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacidade",
+      "intro": "Para onde vão os seus dados? Para lugar nenhum. O ClaudIn lê, conta e grava no seu computador.",
+      "rows": {
+        "reads": {
+          "label": "Lê",
+          "body": "O histórico e as configurações do Claude Code em ~/.claude/; os textos do /insights, se existirem; no projeto atual, o histórico do git e os nomes dos arquivos .env, para procurar chaves expostas."
+        },
+        "runs": {
+          "label": "Executa",
+          "body": "git, só comandos de leitura, e o comando que abre o relatório no navegador."
+        },
+        "writes": {
+          "label": "Grava",
+          "body": "Só em ~/.claudin/: o relatório, um resumo por dia, as suas configurações e, se você disse sim, o que a IA escreveu."
+        },
+        "sends": {
+          "label": "Envia",
+          "body": "Nada pela rede. Depois do seu sim aos insights com IA, um trecho cortado e limpo de chaves e e-mails vai para o seu próprio Claude, pelo Claude Code."
+        }
+      },
+      "verify": "Não precisa acreditar na palavra de ninguém. O próprio Claude Code lista tudo o que o plugin pode chamar, e não há nenhuma chamada de rede na lista:"
+    },
+    "install": {
+      "title": "Instalar e usar",
+      "intro": "No Claude Code, em dois prompts separados:",
+      "after": "Depois digite /claudin. Na primeira vez, um painel pergunta o idioma, e o relatório sai logo em seguida.",
+      "requirements": "Requer Claude Code 2.1.326 ou mais novo. Instale só a partir de devalexsantos/claudin no GitHub."
+    },
+    "commands": {
+      "title": "Comandos principais",
+      "default": "relatório do projeto da pasta atual, dos últimos 7 e 30 dias",
+      "global": "relatório de todos os projetos juntos",
+      "compare": "compara dois meses, dois dias ou dois intervalos do mesmo escopo",
+      "done": "marca a ação 1 como feita; o relatório passa a medir a economia",
+      "anon": "grava uma versão sem os nomes dos projetos, para mostrar a alguém",
+      "ai": "insights com IA sempre, nunca, ou apaga o que a IA escreveu",
+      "config": "idioma, escopo, período padrão e a pergunta dos insights com IA"
+    },
+    "card": "Plugin open source do Claude Code que lê o histórico local e mostra para onde foram os tokens e como gastar menos, num relatório HTML no seu computador."
   }
 }

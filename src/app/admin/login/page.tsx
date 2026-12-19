@@ -7,12 +7,12 @@ export const metadata: Metadata = {
 
 export default function AdminLoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0a0a0f] px-4">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm">
         {/* Logo / title */}
         <div className="mb-8 text-center">
-          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-violet-500/25 bg-violet-500/10">
-            <span className="text-sm font-bold text-violet-400">A</span>
+          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/10">
+            <span className="text-sm font-bold text-primary">A</span>
           </div>
           <h1 className="text-xl font-bold tracking-tight text-white">Admin</h1>
           <p className="mt-1 text-sm text-white/40">Acesso restrito</p>

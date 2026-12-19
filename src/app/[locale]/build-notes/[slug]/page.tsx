@@ -1,36 +1,20 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import ReactMarkdown from "react-markdown";
-
-// ISR: 1 hour. Posts change less frequently than projects.
-export const revalidate = 3600;
-import remarkGfm from "remark-gfm";
-import { Clock, Calendar } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { blogPostingSchema, jsonLdScriptProps } from "@/lib/structured-data";
-import { Badge } from "@/components/ui/badge";
-import { PostCard } from "@/components/blog/post-card";
+import { Markdown } from "@/components/content/markdown";
+import { NoteList } from "@/components/blog/note-row";
 import { PostLocaleSwitcher } from "@/components/blog/post-locale-switcher";
-import { cn } from "@/lib/utils";
+import { TableOfContents } from "@/components/blog/table-of-contents";
+import { extractToc, stripLeadingTitle } from "@/lib/toc";
+import { isoDate, toNoteRows } from "@/lib/posts";
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-type PostCategory =
-  | "architecture"
-  | "ai"
-  | "saas"
-  | "frontend"
-  | "backend"
-  | "infra"
-  | "product"
-  | "experiment"
-  | "deploy"
-  | "performance";
+// ISR: 1 hour. Posts change less frequently than projects.
+export const revalidate = 3600;
 
 // ---------------------------------------------------------------------------
 // Static params — only published posts
@@ -103,174 +87,62 @@ export async function generateMetadata({
 // Data
 // ---------------------------------------------------------------------------
 
-async function getPost(locale: string, slug: string) {
-  return prisma.post.findFirst({ where: { locale, slug } });
-}
+const listSelect = {
+  id: true,
+  slug: true,
+  title: true,
+  excerpt: true,
+  category: true,
+  readingTime: true,
+  publishedAt: true,
+} as const;
 
-async function getSiblingPost(
-  translationGroupId: string,
-  currentLocale: string
-) {
+async function getSiblingPost(translationGroupId: string, currentLocale: string) {
   return prisma.post.findFirst({
-    where: {
-      translationGroupId,
-      locale: { not: currentLocale },
-      published: true,
-    },
+    where: { translationGroupId, locale: { not: currentLocale }, published: true },
     select: { locale: true, slug: true },
   });
 }
 
 async function getRelatedPosts(
-  category: PostCategory,
+  category: string,
   currentId: string,
   translationGroupId: string | null | undefined,
-  locale: string
+  locale: string,
 ) {
-  // Guard: a bypassed/empty translationGroupId (e.g. "") would otherwise
-  // become `{ not: "" }`, matching every post in the category. Only apply
-  // the sibling-group exclusion when we actually have a non-empty id.
+  // Only exclude the sibling group when we actually have a non-empty id;
+  // `{ not: "" }` would otherwise match every post in the category.
   const hasGroup = !!translationGroupId && translationGroupId.length > 0;
-
   return prisma.post.findMany({
     where: {
       locale,
-      category,
+      category: category as never,
       published: true,
       id: { not: currentId },
       ...(hasGroup ? { translationGroupId: { not: translationGroupId } } : {}),
     },
     orderBy: { publishedAt: "desc" },
     take: 3,
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      excerpt: true,
-      category: true,
-      tags: true,
-      readingTime: true,
-      publishedAt: true,
-    },
+    select: listSelect,
   });
 }
 
-// ---------------------------------------------------------------------------
-// Category badge colors
-// ---------------------------------------------------------------------------
-
-const categoryColors: Record<PostCategory, string> = {
-  architecture: "border-blue-500/25 bg-blue-500/8 text-blue-300",
-  ai:           "border-violet-500/25 bg-violet-500/8 text-violet-300",
-  saas:         "border-emerald-500/25 bg-emerald-500/8 text-emerald-300",
-  frontend:     "border-sky-500/25 bg-sky-500/8 text-sky-300",
-  backend:      "border-amber-500/25 bg-amber-500/8 text-amber-300",
-  infra:        "border-orange-500/25 bg-orange-500/8 text-orange-300",
-  product:      "border-pink-500/25 bg-pink-500/8 text-pink-300",
-  experiment:   "border-rose-500/25 bg-rose-500/8 text-rose-300",
-  deploy:       "border-cyan-500/25 bg-cyan-500/8 text-cyan-300",
-  performance:  "border-yellow-500/25 bg-yellow-500/8 text-yellow-300",
-};
-
-// ---------------------------------------------------------------------------
-// Prose markdown renderer
-// ---------------------------------------------------------------------------
-
-/**
- * MarkdownContent renders the post body with tasteful dark-mode prose styling.
- * No syntax highlighting library is added in this phase — code blocks render
- * with a simple monospace dark panel. Phase 5 can add shiki/prism if needed.
- */
-function MarkdownContent({ content }: { content: string }) {
-  return (
-    <div className="prose-post">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={{
-          // The page already owns the only <h1> (the post title). Demote any
-          // `# heading` written in the post body to <h2> so the page keeps a
-          // single h1 (SEO + a11y).
-          h1: ({ children }) => (
-            <h2 className="mb-4 mt-10 text-2xl font-bold leading-snug text-foreground first:mt-0">
-              {children}
-            </h2>
-          ),
-          h2: ({ children }) => (
-            <h2 className="mb-4 mt-10 text-xl font-bold leading-snug text-foreground">
-              {children}
-            </h2>
-          ),
-          h3: ({ children }) => (
-            <h3 className="mb-3 mt-8 text-lg font-semibold text-foreground">
-              {children}
-            </h3>
-          ),
-          p: ({ children }) => (
-            <p className="mb-5 text-[15px] leading-[1.8] text-muted-foreground">
-              {children}
-            </p>
-          ),
-          ul: ({ children }) => (
-            <ul className="mb-5 space-y-2 pl-4 text-muted-foreground">{children}</ul>
-          ),
-          ol: ({ children }) => (
-            <ol className="mb-5 space-y-2 pl-4 text-muted-foreground list-decimal">{children}</ol>
-          ),
-          li: ({ children }) => (
-            <li className="text-[15px] leading-relaxed before:mr-2 before:text-primary before:content-['→']">
-              {children}
-            </li>
-          ),
-          strong: ({ children }) => (
-            <strong className="font-semibold text-foreground">{children}</strong>
-          ),
-          em: ({ children }) => (
-            <em className="italic text-foreground/80">{children}</em>
-          ),
-          blockquote: ({ children }) => (
-            <blockquote className="my-6 border-l-2 border-primary/50 pl-4 text-muted-foreground/80 italic">
-              {children}
-            </blockquote>
-          ),
-          code: ({ children, className }) => {
-            const isBlock = className?.includes("language-");
-            if (isBlock) {
-              return (
-                <code className="block w-full rounded-xl border border-white/[0.08] bg-white/[0.03] p-4 text-[13px] font-mono leading-relaxed text-foreground/80 overflow-x-auto">
-                  {children}
-                </code>
-              );
-            }
-            return (
-              <code className="rounded-md border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[13px] text-accent">
-                {children}
-              </code>
-            );
-          },
-          pre: ({ children }) => (
-            <pre className="my-6 overflow-hidden rounded-xl border border-white/[0.08] bg-[#0d0d14]">
-              {children}
-            </pre>
-          ),
-          hr: () => (
-            <hr className="my-10 border-white/[0.07]" />
-          ),
-          a: ({ href, children }) => (
-            <a
-              href={href}
-              target={href?.startsWith("http") ? "_blank" : undefined}
-              rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="text-primary underline underline-offset-2 hover:text-primary/80 transition-colors"
-            >
-              {children}
-            </a>
-          ),
-        }}
-      >
-        {content}
-      </ReactMarkdown>
-    </div>
-  );
+/** Chronological neighbours (older / newer) within the same locale. */
+async function getAdjacentPosts(locale: string, publishedAt: Date | null) {
+  if (!publishedAt) return { older: null, newer: null };
+  const [older, newer] = await Promise.all([
+    prisma.post.findFirst({
+      where: { locale, published: true, publishedAt: { lt: publishedAt } },
+      orderBy: { publishedAt: "desc" },
+      select: { slug: true, title: true },
+    }),
+    prisma.post.findFirst({
+      where: { locale, published: true, publishedAt: { gt: publishedAt } },
+      orderBy: { publishedAt: "asc" },
+      select: { slug: true, title: true },
+    }),
+  ]);
+  return { older, newer };
 }
 
 // ---------------------------------------------------------------------------
@@ -287,35 +159,22 @@ export default async function PostDetailPage({
 
   const t = await getTranslations({ locale, namespace: "buildNotes" });
 
-  const post = await getPost(locale, slug);
-
-  // 404 if not found or not published
+  const post = await prisma.post.findFirst({ where: { locale, slug } });
   if (!post || !post.published) notFound();
 
-  const [sibling, relatedPosts] = await Promise.all([
-    post.translationGroupId
-      ? getSiblingPost(post.translationGroupId, locale)
-      : Promise.resolve(null),
-    getRelatedPosts(
-      post.category as PostCategory,
-      post.id,
-      post.translationGroupId,
-      locale
-    ),
+  const [sibling, related, adjacent] = await Promise.all([
+    post.translationGroupId ? getSiblingPost(post.translationGroupId, locale) : Promise.resolve(null),
+    getRelatedPosts(post.category, post.id, post.translationGroupId, locale),
+    getAdjacentPosts(locale, post.publishedAt),
   ]);
 
-  const catColor = categoryColors[post.category as PostCategory] ?? "border-white/15 text-muted-foreground";
-
-  const publishedAtLabel = post.publishedAt
-    ? new Intl.DateTimeFormat(locale, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }).format(new Date(post.publishedAt))
-    : null;
-
-  // Sibling locale for the post-aware switcher
   const otherLocale = (routing.locales.find((l) => l !== locale) ?? "en") as Locale;
+  const body = stripLeadingTitle(post.content, post.title);
+  const toc = extractToc(body);
+  const relatedRows = toNoteRows(related, {
+    category: (c) => t(`filters.${c}`),
+    minutes: (n) => t("minutesShort", { minutes: n }),
+  });
 
   const ldData = blogPostingSchema({
     title: post.title,
@@ -327,127 +186,118 @@ export default async function PostDetailPage({
     coverImage: post.coverImage,
   });
 
+  const meta = [
+    isoDate(post.publishedAt),
+    post.readingTime ? t("minutesShort", { minutes: post.readingTime }) : null,
+    t(`filters.${post.category}`),
+  ].filter(Boolean);
+
   return (
-    <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24">
+    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
       <script {...jsonLdScriptProps(ldData)} />
 
-      {/* ── Article header ────────────────────────────────────────────────── */}
-      <header className="mb-12">
+      <Link
+        href="/build-notes"
+        className="mb-10 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        {t("backToNotes")}
+      </Link>
 
-        {/* Top row: category badge + post-aware locale switcher */}
-        {/* Design note: The in-page switcher replaces the navbar switcher for
-            locale switching on post detail. The navbar switcher is still visible
-            but will 404 on cross-locale navigation because post slugs differ.
-            Placing a prominent switcher here is the recommended approach per spec.
-            Phase 4 admin work could suppress the navbar switcher via context. */}
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <Badge
-            variant="outline"
-            className={cn("text-[10px] font-semibold uppercase tracking-wide", catColor)}
-          >
-            {post.category}
-          </Badge>
+      <div className="lg:grid lg:grid-cols-[minmax(0,68ch)_1fr] lg:gap-16">
+        <article>
+          {/* ── Header ───────────────────────────────────────────── */}
+          <header className="mb-12 border-b border-border pb-10">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <p className="font-mono text-xs text-faint">
+                {meta.map((m, i) => (
+                  <span key={i} className={i === meta.length - 1 ? "uppercase tracking-wider" : undefined}>
+                    {i > 0 && <span className="mx-2">·</span>}
+                    {m}
+                  </span>
+                ))}
+              </p>
+              <PostLocaleSwitcher
+                currentLocale={locale as Locale}
+                siblingLocale={otherLocale}
+                siblingSlug={sibling?.slug ?? null}
+              />
+            </div>
 
-          <PostLocaleSwitcher
-            currentLocale={locale as Locale}
-            siblingLocale={otherLocale}
-            siblingSlug={sibling?.slug ?? null}
-          />
-        </div>
+            <h1 className="font-heading text-4xl font-normal leading-[1.1] tracking-tight text-foreground sm:text-5xl">
+              {post.title}
+            </h1>
 
-        {/* Title */}
-        <h1 className="mb-6 text-3xl font-black leading-tight tracking-tight sm:text-4xl">
-          {post.title}
-        </h1>
+            {post.excerpt && (
+              <p className="mt-6 text-lg leading-relaxed text-muted-foreground">{post.excerpt}</p>
+            )}
 
-        {/* Meta row */}
-        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-          {publishedAtLabel && (
-            <span className="flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5" />
-              {t("publishedOn")} {publishedAtLabel}
-            </span>
-          )}
-          {post.readingTime && (
-            <span className="flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5" />
-              {t("readingTime", { minutes: post.readingTime })}
-            </span>
-          )}
-        </div>
+            {post.tags.length > 0 && (
+              <ul className="mt-6 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[0.6875rem] text-faint">
+                {post.tags.map((tag) => (
+                  <li key={tag}>#{tag}</li>
+                ))}
+              </ul>
+            )}
+          </header>
 
-        {/* Tags */}
-        {post.tags.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {post.tags.map((tag) => (
-              <span
-                key={tag}
-                className="inline-flex items-center rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] text-muted-foreground"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
+          {/* ── Body ─────────────────────────────────────────────── */}
+          <Markdown content={body} />
 
-        {/* Divider */}
-        <div className="mt-10 h-px bg-gradient-to-r from-primary/20 via-white/[0.08] to-transparent" />
-      </header>
-
-      {/* ── Article body ─────────────────────────────────────────────────── */}
-      <article className="mb-16">
-        <MarkdownContent content={post.content} />
-      </article>
-
-      {/* ── Translation notice ───────────────────────────────────────────── */}
-      {sibling && (
-        <div className="mb-12 rounded-xl border border-primary/15 bg-primary/5 px-5 py-4">
-          <p className="text-sm text-muted-foreground">
-            {t("translatedTo")}{" "}
-            <Link
-              href={`/build-notes/${sibling.slug}`}
-              locale={sibling.locale as Locale}
-              className="font-semibold text-primary underline-offset-2 hover:underline"
+          {/* ── Prev / next ──────────────────────────────────────── */}
+          {(adjacent.older || adjacent.newer) && (
+            <nav
+              aria-label={t("adjacentNav")}
+              className="mt-16 grid gap-4 border-t border-border pt-8 sm:grid-cols-2"
             >
-              {t("viewIn")} {sibling.locale === "en" ? "English" : "Português"}
-            </Link>
-          </p>
-        </div>
-      )}
+              {adjacent.older ? (
+                <Link
+                  href={`/build-notes/${adjacent.older.slug}`}
+                  className="group rounded-md border border-border p-4 transition-colors hover:border-foreground/25"
+                >
+                  <span className="flex items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-wider text-faint">
+                    <ArrowLeft className="h-3 w-3" /> {t("previous")}
+                  </span>
+                  <span className="mt-2 block font-heading text-lg leading-snug text-foreground group-hover:text-primary">
+                    {adjacent.older.title}
+                  </span>
+                </Link>
+              ) : (
+                <span />
+              )}
+              {adjacent.newer && (
+                <Link
+                  href={`/build-notes/${adjacent.newer.slug}`}
+                  className="group rounded-md border border-border p-4 text-right transition-colors hover:border-foreground/25"
+                >
+                  <span className="flex items-center justify-end gap-1.5 font-mono text-[0.6875rem] uppercase tracking-wider text-faint">
+                    {t("next")} <ArrowRight className="h-3 w-3" />
+                  </span>
+                  <span className="mt-2 block font-heading text-lg leading-snug text-foreground group-hover:text-primary">
+                    {adjacent.newer.title}
+                  </span>
+                </Link>
+              )}
+            </nav>
+          )}
+        </article>
 
-      {/* ── Related posts ────────────────────────────────────────────────── */}
-      {relatedPosts.length > 0 && (
-        <aside className="border-t border-white/[0.06] pt-12">
-          <h2 className="mb-6 text-lg font-bold">{t("related")}</h2>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {relatedPosts.map((rp) => {
-              const readingTimeLabel = rp.readingTime
-                ? t("readingTime", { minutes: rp.readingTime })
-                : undefined;
-              const publishedAtLabel = rp.publishedAt
-                ? new Intl.DateTimeFormat(locale, {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  }).format(new Date(rp.publishedAt))
-                : undefined;
+        {/* ── TOC (desktop) ──────────────────────────────────────── */}
+        {toc.length > 1 && (
+          <aside className="hidden lg:block">
+            <div className="sticky top-[calc(var(--navbar-height)+2.5rem)]">
+              <TableOfContents items={toc} label={t("onThisPage")} />
+            </div>
+          </aside>
+        )}
+      </div>
 
-              return (
-                <PostCard
-                  key={rp.id}
-                  slug={rp.slug}
-                  title={rp.title}
-                  excerpt={rp.excerpt}
-                  category={rp.category as PostCategory}
-                  tags={rp.tags}
-                  locale={locale}
-                  readingTimeLabel={readingTimeLabel}
-                  publishedAtLabel={publishedAtLabel}
-                />
-              );
-            })}
-          </div>
-        </aside>
+      {/* ── Related ──────────────────────────────────────────────── */}
+      {relatedRows.length > 0 && (
+        <section className="mt-24">
+          <h2 className="eyebrow mb-6">{t("related")}</h2>
+          <NoteList notes={relatedRows} showExcerpt={false} />
+        </section>
       )}
     </div>
   );

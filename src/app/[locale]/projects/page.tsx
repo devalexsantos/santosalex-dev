@@ -9,6 +9,7 @@ import { routing } from "@/i18n/routing";
 import { SectionHeader } from "@/components/ui/section-header";
 import { ProjectCard } from "@/components/ui/project-card";
 import { CategoryFilter } from "@/components/projects/category-filter";
+import { CLAUDIN_CARD } from "@/lib/claudin";
 
 // ---------------------------------------------------------------------------
 // Metadata
@@ -116,39 +117,55 @@ export default async function ProjectsPage({
 
   // Apply filter
   const activeFilter = (category ?? "all") as FilterKey;
-  const filtered = (() => {
-    if (activeFilter === "all" || !FILTER_KEYS.includes(activeFilter)) return projects;
-    if (activeFilter === "featured") return projects.filter((p) => p.featured);
-    return projects.filter((p) => p.categories.includes(activeFilter as ProjectCategory));
-  })();
+  const matches = (p: { featured: boolean; categories: readonly string[] }) => {
+    if (activeFilter === "all" || !FILTER_KEYS.includes(activeFilter)) return true;
+    if (activeFilter === "featured") return p.featured;
+    return p.categories.includes(activeFilter as ProjectCategory);
+  };
+  const filtered = projects.filter(matches);
+
+  // ClaudIn is not a DB project: pinned first, linking to its dedicated page.
+  const tClaudin = await getTranslations({ locale, namespace: "claudin" });
+  const claudinCard = matches(CLAUDIN_CARD)
+    ? {
+        ...CLAUDIN_CARD,
+        categories: [...CLAUDIN_CARD.categories],
+        stack: [...CLAUDIN_CARD.stack],
+        shortDescription: tClaudin("card"),
+      }
+    : null;
+  const total = filtered.length + (claudinCard ? 1 : 0);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-      {/* Hero */}
       <SectionHeader
         as="h1"
         eyebrow={t("eyebrow")}
         title={t("title")}
         description={t("description")}
-        align="center"
-        titleGradient
-        className="mb-12"
+        className="mb-10"
+        aside={
+          <span className="rounded-sm border border-border px-2.5 py-1 font-mono text-xs text-muted-foreground">
+            {t("count", { count: total })}
+          </span>
+        }
       />
 
       {/* Filter chips — wrapped in Suspense because they read searchParams client-side */}
-      <div className="mb-10 flex justify-center">
+      <div className="mb-10">
         <Suspense fallback={null}>
           <CategoryFilter options={filterOptions} paramName="category" />
         </Suspense>
       </div>
 
       {/* Grid */}
-      {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
-          <p className="text-lg font-medium text-muted-foreground">{t("empty")}</p>
-        </div>
+      {total === 0 ? (
+        <p className="rounded-md border border-dashed border-border py-16 text-center font-mono text-sm text-muted-foreground">
+          {t("empty")}
+        </p>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {claudinCard && <ProjectCard {...claudinCard} />}
           {filtered.map((project) => (
             <ProjectCard key={project.id} {...project} />
           ))}

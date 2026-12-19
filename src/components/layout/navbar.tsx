@@ -1,104 +1,81 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Menu, X, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-  SheetClose,
-} from "@/components/ui/sheet";
-import { LocaleSwitcher } from "./locale-switcher";
+import { Link, usePathname } from "@/i18n/navigation";
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
+import { Brand } from "@/components/brand/brand";
+import { IconGithub } from "@/components/brand/social-icons";
+import { NAV_LINKS, SITE_LINKS, isActivePath } from "@/lib/site-links";
 import { cn } from "@/lib/utils";
-
-interface NavLink {
-  labelKey: string;
-  href: string;
-}
-
-const NAV_LINKS: NavLink[] = [
-  { labelKey: "projects",      href: "/projects" },
-  { labelKey: "buildNotes",    href: "/build-notes" },
-  { labelKey: "stack",         href: "/stack" },
-  { labelKey: "howIBuild",     href: "/how-i-build" },
-  { labelKey: "about",         href: "/about" },
-  { labelKey: "recruiterMode", href: "/recruiter" },
-  { labelKey: "contact",       href: "/contact" },
-];
+import { LocaleSwitcher } from "./locale-switcher";
+import { ThemeSwitcher } from "./theme-switcher";
 
 export function Navbar() {
   const t = useTranslations("nav");
-  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 12);
-    window.addEventListener("scroll", handler, { passive: true });
-    return () => window.removeEventListener("scroll", handler);
-  }, []);
+  // Post slugs differ per locale; the article header renders its own
+  // slug-aware switcher, so the generic one would 404 here.
+  const showLocaleSwitcher = !/^\/build-notes\/[^/]+/.test(pathname);
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 h-16 transition-all duration-300",
-        scrolled
-          ? "border-b border-white/[0.07] bg-[#05050a]/80 backdrop-blur-xl shadow-[0_1px_0_rgba(139,92,246,0.08)]"
-          : "bg-transparent",
-      )}
-    >
-      <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-4 sm:px-6">
-        {/* ── Brand ──────────────────────────────── */}
+    <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-border bg-background">
+      <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
         <Link
           href="/"
-          className="group flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           aria-label="Alex Santos — home"
+          className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
-          {/* "AS" monogram mark */}
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-secondary text-[13px] font-bold text-white shadow-[0_0_12px_rgba(139,92,246,0.4)] transition-shadow duration-300 group-hover:shadow-[0_0_20px_rgba(139,92,246,0.6)]">
-            AS
-          </span>
-          <span className="hidden text-sm font-semibold tracking-tight text-foreground/90 transition-colors group-hover:text-foreground sm:block">
-            Alex Santos
-          </span>
+          <Brand />
         </Link>
 
-        {/* ── Desktop nav ────────────────────────── */}
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
-          {NAV_LINKS.map(({ labelKey, href }) => (
-            <Link
-              key={href}
-              href={href}
-              className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-white/[0.05] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-            >
-              {t(labelKey)}
-            </Link>
-          ))}
+        {/* Desktop nav */}
+        <nav className="hidden flex-1 items-center gap-7 md:flex" aria-label="Main navigation">
+          {NAV_LINKS.map(({ labelKey, href }) => {
+            const active = isActivePath(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative py-1 font-mono text-xs uppercase tracking-[0.12em] transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                  active
+                    ? "text-primary after:absolute after:inset-x-0 after:-bottom-[17px] after:h-px after:bg-primary"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t(labelKey)}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* ── Right cluster ──────────────────────── */}
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:block">
-            <LocaleSwitcher />
+        {/* Right cluster */}
+        <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 lg:flex">
+            {showLocaleSwitcher && <LocaleSwitcher />}
+            <ThemeSwitcher />
           </div>
-
-          {/* AI CTA — desktop */}
-          <Button
-            size="sm"
-            className="hidden gap-1.5 bg-primary/90 text-white hover:bg-primary shadow-[0_0_20px_rgba(139,92,246,0.3)] hover:shadow-[0_0_28px_rgba(139,92,246,0.5)] transition-all duration-200 sm:flex"
-            onClick={() => window.dispatchEvent(new CustomEvent("portfolio-chat:open"))}
+          <a
+            href={SITE_LINKS.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden h-8 items-center gap-1.5 rounded-md border border-border px-3 font-mono text-xs text-foreground transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:inline-flex"
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            {t("askAi")}
-          </Button>
+            <IconGithub className="h-3.5 w-3.5" />
+            GitHub
+          </a>
 
-          {/* Mobile hamburger */}
+          {/* Mobile */}
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:hidden"
-              aria-label="Open navigation menu"
+              className="flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 lg:hidden"
+              aria-label={t("openMenu")}
             >
               <Menu className="h-4 w-4" />
             </SheetTrigger>
@@ -106,60 +83,46 @@ export function Navbar() {
             <SheetContent
               side="right"
               showCloseButton={false}
-              className="w-72 border-l border-white/[0.07] bg-[#05050a]/95 backdrop-blur-xl gap-0 p-0"
+              className="w-72 gap-0 border-l border-border bg-background p-0"
             >
-              {/* Sheet header */}
-              <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
-                <Link
-                  href="/"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2"
-                >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-primary to-secondary text-xs font-bold text-white">
-                    AS
-                  </span>
-                  <span className="text-sm font-semibold">Alex Santos</span>
-                </Link>
+              <div className="flex h-14 items-center justify-between border-b border-border px-5">
+                <Brand cursor={false} />
                 <SheetClose
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
-                  aria-label="Close navigation menu"
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                  aria-label={t("closeMenu")}
                 >
                   <X className="h-4 w-4" />
                 </SheetClose>
               </div>
 
-              {/* Sheet nav */}
-              <nav className="flex flex-col gap-1 p-4" aria-label="Mobile navigation">
-                {NAV_LINKS.map(({ labelKey, href }) => (
-                  <SheetClose
-                    key={href}
-                    nativeButton={false}
-                    render={
-                      <Link
-                        href={href}
-                        className="rounded-lg px-4 py-3 text-sm text-muted-foreground transition-colors hover:bg-white/[0.05] hover:text-foreground"
-                      >
-                        {t(labelKey)}
-                      </Link>
-                    }
-                  />
-                ))}
+              <nav className="flex flex-col p-3" aria-label="Mobile navigation">
+                {NAV_LINKS.map(({ labelKey, href }) => {
+                  const active = isActivePath(pathname, href);
+                  return (
+                    <SheetClose
+                      key={href}
+                      nativeButton={false}
+                      render={
+                        <Link
+                          href={href}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "rounded-sm px-3 py-3 font-mono text-xs uppercase tracking-[0.12em] transition-colors",
+                            active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          <span className="mr-2 text-faint">{active ? ">" : " "}</span>
+                          {t(labelKey)}
+                        </Link>
+                      }
+                    />
+                  );
+                })}
               </nav>
 
-              {/* Sheet footer */}
-              <div className="absolute bottom-0 left-0 right-0 border-t border-white/[0.07] p-4 space-y-3">
-                <LocaleSwitcher />
-                <Button
-                  size="sm"
-                  className="w-full gap-1.5 bg-primary/90 text-white"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    window.dispatchEvent(new CustomEvent("portfolio-chat:open"));
-                  }}
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {t("askAi")}
-                </Button>
+              <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 border-t border-border p-5">
+                {showLocaleSwitcher && <LocaleSwitcher />}
+                <ThemeSwitcher className="w-fit" />
               </div>
             </SheetContent>
           </Sheet>

@@ -38,9 +38,9 @@ type Technology = {
 // Category badge colors — mirrors the public StackBadge visual language
 const categoryConfig: Record<string, { label: string; className: string }> = {
   frontend:   { label: "Frontend",     className: "bg-blue-500/10 text-blue-400" },
-  backend:    { label: "Backend",      className: "bg-violet-500/10 text-violet-400" },
-  database:   { label: "Banco",        className: "bg-indigo-500/10 text-indigo-400" },
-  ai:         { label: "IA",           className: "bg-fuchsia-500/10 text-fuchsia-400" },
+  backend:    { label: "Backend",      className: "bg-primary/10 text-primary" },
+  database:   { label: "Banco",        className: "bg-primary/10 text-primary" },
+  ai:         { label: "IA",           className: "bg-primary/10 text-primary" },
   devops:     { label: "DevOps",       className: "bg-orange-500/10 text-orange-400" },
   infra:      { label: "Infra",        className: "bg-amber-500/10 text-amber-400" },
   automation: { label: "Automação",    className: "bg-cyan-500/10 text-cyan-400" },
@@ -135,7 +135,7 @@ export function TechnologiesTable({ technologies }: { technologies: Technology[]
                     <div className="flex items-center justify-end gap-1">
                       <Link
                         href={`/admin/technologies/${tech.id}`}
-                        className="rounded p-1.5 text-white/30 transition-colors hover:text-violet-400"
+                        className="rounded p-1.5 text-white/30 transition-colors hover:text-primary"
                         title="Editar"
                       >
                         <Pencil className="h-3.5 w-3.5" />

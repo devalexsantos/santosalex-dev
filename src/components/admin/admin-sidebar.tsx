@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, FolderKanban, FileText, Cpu, Database, MessagesSquare, LogOut, UserCircle } from "lucide-react";
+import { LayoutDashboard, FolderKanban, FileText, Cpu, LogOut, UserCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -11,20 +11,18 @@ const NAV_LINKS = [
   { href: "/admin/projects",     label: "Projetos",    icon: FolderKanban },
   { href: "/admin/posts",        label: "Posts",       icon: FileText },
   { href: "/admin/technologies", label: "Tecnologias", icon: Cpu },
-  { href: "/admin/ai-documents", label: "AI Documents",icon: Database },
-  { href: "/admin/chat-logs",    label: "Chat Logs",   icon: MessagesSquare },
 ];
 
 export function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex w-56 shrink-0 flex-col border-r border-white/[0.06] bg-[#080810]">
+    <aside className="flex w-56 shrink-0 flex-col border-r border-white/[0.06] bg-card">
       {/* Brand */}
       <div className="flex h-14 items-center border-b border-white/[0.06] px-5">
         <Link href="/admin" className="text-sm font-semibold text-white/80 tracking-tight">
           santosalex <span className="text-white/30">/</span>{" "}
-          <span className="text-violet-400">admin</span>
+          <span className="text-primary">admin</span>
         </Link>
       </div>
 
@@ -43,7 +41,7 @@ export function AdminSidebar() {
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-violet-500/10 text-violet-300"
+                  ? "bg-primary/10 text-primary"
                   : "text-white/50 hover:bg-white/[0.04] hover:text-white/80"
               )}
             >

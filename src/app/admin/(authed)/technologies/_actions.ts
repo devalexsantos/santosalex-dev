@@ -60,7 +60,7 @@ export async function saveTechnology(
 
   // Revalidate public stack page in both locales
   for (const locale of ["pt-BR", "en"]) {
-    revalidatePath(`/${locale}/stack`, "page");
+    revalidatePath(`/${locale}/about`, "page");
   }
   revalidatePath("/admin/technologies");
 
@@ -78,7 +78,7 @@ export async function deleteTechnology(technologyId: string): Promise<{ error?: 
     await prisma.technology.delete({ where: { id: technologyId } });
 
     for (const locale of ["pt-BR", "en"]) {
-      revalidatePath(`/${locale}/stack`, "page");
+      revalidatePath(`/${locale}/about`, "page");
     }
     revalidatePath("/admin/technologies");
   } catch (err) {

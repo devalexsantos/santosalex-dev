@@ -5,8 +5,6 @@ import { revalidatePath } from "next/cache";
 import { requireAdminSession } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
 import { projectSchema, type ProjectFormValues } from "@/lib/validators/project";
-import { translateProjectFields } from "@/lib/ai/translate";
-import { syncProjectToAiDocuments, removeAiDocumentsForProject } from "@/lib/ai/sync";
 
 // ---------------------------------------------------------------------------
 // saveProject — create or update a project with all relations
@@ -94,8 +92,6 @@ export async function saveProject(
     }
   }
 
-  let savedProjectId: string | null = projectId;
-
   try {
     if (projectId) {
       // --- UPDATE ---
@@ -175,7 +171,7 @@ export async function saveProject(
       });
     } else {
       // --- CREATE ---
-      const created = await prisma.$transaction(async (tx) => {
+      await prisma.$transaction(async (tx) => {
         const project = await tx.project.create({
           data: {
             slug: data.slug,
@@ -244,7 +240,6 @@ export async function saveProject(
 
         return project.id;
       });
-      savedProjectId = created;
     }
   } catch (err) {
     console.error("saveProject error:", err);
@@ -252,16 +247,6 @@ export async function saveProject(
       return { error: "Esse slug já está em uso." };
     }
     return { error: "Erro ao salvar projeto. Tente novamente." };
-  }
-
-  // Sync the AiDocument mirror so the RAG sees the latest content.
-  // Best-effort: failure here doesn't block the save — log and continue.
-  if (savedProjectId) {
-    try {
-      await syncProjectToAiDocuments(savedProjectId);
-    } catch (err) {
-      console.error("syncProjectToAiDocuments error:", err);
-    }
   }
 
   // Revalidate public pages in both locales
@@ -274,126 +259,6 @@ export async function saveProject(
 }
 
 // ---------------------------------------------------------------------------
-// translateProjectToEn — AI-assisted EN translation
-//
-// Design: Returns the translated EN fields so the client can prefill form
-// values without a full page reload. The form still requires an explicit
-// "Salvar" to persist. This avoids the awkward "page refreshed under you"
-// UX. The status is immediately committed to the DB (translated), but the
-// EN form fields are populated client-side for the human to review + save.
-// ---------------------------------------------------------------------------
-
-export type TranslateProjectResult =
-  | { ok: true; enFields: { content: Record<string, string>; architecture: string; challenges: string }; translationStatus: "translated" }
-  | { ok: false; error: string };
-
-export async function translateProjectToEn(projectId: string): Promise<TranslateProjectResult> {
-  await requireAdminSession();
-
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: {
-      content: true,
-      architecture: true,
-      challenges: true,
-      slug: true,
-    },
-  });
-
-  if (!project) {
-    return { ok: false, error: "Projeto não encontrado." };
-  }
-
-  type RawContent = { "pt-BR"?: Record<string, string>; en?: Record<string, string> };
-  const rawContent = project.content as RawContent | null;
-  const ptContent = rawContent?.["pt-BR"] ?? {};
-  const ptArch = (project.architecture as { "pt-BR"?: string } | null)?.["pt-BR"] ?? "";
-  const ptChallenges = (project.challenges as { "pt-BR"?: string } | null)?.["pt-BR"] ?? "";
-
-  // Build the translation input — include only non-empty fields
-  const input = {
-    ...(ptContent.fullDescription ? { fullDescription: ptContent.fullDescription } : {}),
-    ...(ptContent.problem ? { problem: ptContent.problem } : {}),
-    ...(ptContent.hypothesis ? { hypothesis: ptContent.hypothesis } : {}),
-    ...(ptContent.targetAudience ? { targetAudience: ptContent.targetAudience } : {}),
-    ...(ptContent.technicalDecisions ? { technicalDecisions: ptContent.technicalDecisions } : {}),
-    ...(ptContent.learnings ? { learnings: ptContent.learnings } : {}),
-    ...(ptContent.nextSteps ? { nextSteps: ptContent.nextSteps } : {}),
-    ...(ptArch ? { architecture: ptArch } : {}),
-    ...(ptChallenges ? { challenges: ptChallenges } : {}),
-  };
-
-  let translated;
-  try {
-    translated = await translateProjectFields(input);
-  } catch (err) {
-    return {
-      ok: false,
-      error: err instanceof Error ? err.message : "Erro ao traduzir.",
-    };
-  }
-
-  // Merge translated content into existing EN JSON (preserve existing PT side)
-  const existingEnContent = rawContent?.en ?? {};
-  const newEnContent: Record<string, string> = {
-    ...existingEnContent,
-    ...(translated.fullDescription !== undefined ? { fullDescription: translated.fullDescription } : {}),
-    ...(translated.problem !== undefined ? { problem: translated.problem } : {}),
-    ...(translated.hypothesis !== undefined ? { hypothesis: translated.hypothesis } : {}),
-    ...(translated.targetAudience !== undefined ? { targetAudience: translated.targetAudience } : {}),
-    ...(translated.technicalDecisions !== undefined ? { technicalDecisions: translated.technicalDecisions } : {}),
-    ...(translated.learnings !== undefined ? { learnings: translated.learnings } : {}),
-    ...(translated.nextSteps !== undefined ? { nextSteps: translated.nextSteps } : {}),
-  };
-
-  const newArchitecture = translated.architecture ?? ptArch;
-  const newChallenges = translated.challenges ?? ptChallenges;
-
-  // Persist to DB with translationStatus: translated
-  // This means: AI drafted EN, awaiting human review. Never auto-publishes.
-  await prisma.project.update({
-    where: { id: projectId },
-    data: {
-      content: {
-        "pt-BR": ptContent,
-        en: newEnContent,
-      },
-      architecture: {
-        "pt-BR": ptArch,
-        en: newArchitecture,
-      },
-      challenges: {
-        "pt-BR": ptChallenges,
-        en: newChallenges,
-      },
-      translationStatus: "translated",
-    },
-  });
-
-  // Re-sync AiDocument now that EN content has been (re)generated
-  try {
-    await syncProjectToAiDocuments(projectId);
-  } catch (err) {
-    console.error("syncProjectToAiDocuments error (after translate):", err);
-  }
-
-  // Revalidate public pages
-  for (const locale of ["pt-BR", "en"]) {
-    revalidatePath(`/${locale}/projects/${project.slug}`, "page");
-  }
-
-  return {
-    ok: true,
-    enFields: {
-      content: newEnContent,
-      architecture: newArchitecture,
-      challenges: newChallenges,
-    },
-    translationStatus: "translated",
-  };
-}
-
-// ---------------------------------------------------------------------------
 // deleteProject
 // ---------------------------------------------------------------------------
 
@@ -401,9 +266,6 @@ export async function deleteProject(projectId: string): Promise<{ error?: string
   await requireAdminSession();
 
   try {
-    // Remove mirrored AiDocuments first — they hold sourceId as a loose FK
-    await removeAiDocumentsForProject(projectId);
-
     // Cascade deletes handle features/decisions/stack via schema onDelete: Cascade
     const project = await prisma.project.delete({ where: { id: projectId } });
 

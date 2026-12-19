@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
-import { Poppins, Geist_Mono } from "next/font/google";
+import { Newsreader, Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin", "latin-ext"],
-  weight: ["300", "400", "500", "600", "700", "800"],
   style: ["normal", "italic"],
+  display: "swap",
+});
+
+const geist = Geist({
+  variable: "--font-geist",
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
@@ -32,9 +37,9 @@ export default function AdminRootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`dark ${poppins.variable} ${geistMono.variable} h-full antialiased`}
+      className={`dark ${newsreader.variable} ${geist.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#0a0a0f] text-[#e2e8f0]">
+      <body className="min-h-full bg-background text-foreground">
         {children}
       </body>
     </html>

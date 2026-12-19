@@ -47,7 +47,7 @@ type PostGroup = {
 
 const categoryColors: Record<string, string> = {
   architecture: "bg-blue-500/10 text-blue-400",
-  ai:           "bg-violet-500/10 text-violet-400",
+  ai:           "bg-primary/10 text-primary",
   saas:         "bg-emerald-500/10 text-emerald-400",
   frontend:     "bg-sky-500/10 text-sky-400",
   backend:      "bg-amber-500/10 text-amber-400",
@@ -174,7 +174,7 @@ export function PostsTable({ groups }: { groups: PostGroup[] }) {
                       )}
                       <Link
                         href={`/admin/posts/${encodeURIComponent(groupId)}`}
-                        className="rounded p-1.5 text-white/30 transition-colors hover:text-violet-400"
+                        className="rounded p-1.5 text-white/30 transition-colors hover:text-primary"
                         title="Editar"
                       >
                         <Pencil className="h-3.5 w-3.5" />

@@ -3,7 +3,7 @@
  *
  * One-off content populator: writes detailed bilingual project data for the
  * projects listed in scripts/lib/project-payloads.ts. Idempotent — upserts by
- * slug, replaces relations, re-syncs AiDocuments for RAG.
+ * slug and replaces relations.
  *
  * Usage:
  *   npx tsx scripts/populate-projects.ts             # all projects

@@ -80,7 +80,7 @@ export default async function EditPostPage({
           Posts
         </Link>
         <h1 className="text-2xl font-bold tracking-tight text-white">
-          Editar — <span className="text-violet-400">{representative.title}</span>
+          Editar — <span className="text-primary">{representative.title}</span>
         </h1>
       </div>
 

@@ -1,11 +1,8 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { ExternalLink, ArrowUpRight, GitFork } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { StackBadge } from "@/components/ui/stack-badge";
-import { cn } from "@/lib/utils";
+import { ArrowUpRight, ExternalLink } from "lucide-react";
+import { IconGithub } from "@/components/brand/social-icons";
+import type { StackBadgeCategory } from "@/components/ui/stack-badge";
 import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 type ProjectStatus = "draft" | "in_progress" | "shipped" | "archived";
 type ProjectCategory =
@@ -19,7 +16,7 @@ type ProjectCategory =
 
 interface StackItem {
   name: string;
-  category?: "frontend" | "backend" | "database" | "ai" | "devops" | "infra" | "automation" | "payments" | "email" | "testing" | "other";
+  category?: StackBadgeCategory;
 }
 
 interface ProjectCardProps {
@@ -34,26 +31,32 @@ interface ProjectCardProps {
   githubUrl?: string | null;
   stack?: StackItem[];
   featured?: boolean;
+  /** Overrides the default `/projects/{slug}` destination (e.g. a dedicated page). */
+  href?: string;
   className?: string;
 }
 
-const statusConfig: Record<ProjectStatus, { label: string; className: string }> = {
-  draft:       { label: "Draft",       className: "border-white/15 text-muted-foreground" },
-  in_progress: { label: "In Progress", className: "border-amber-500/30 text-amber-400 bg-amber-500/10" },
-  shipped:     { label: "Shipped",     className: "border-emerald-500/30 text-emerald-400 bg-emerald-500/10" },
-  archived:    { label: "Archived",    className: "border-white/15 text-muted-foreground" },
+const STATUS_LABEL: Record<ProjectStatus, string> = {
+  draft: "draft",
+  in_progress: "wip",
+  shipped: "shipped",
+  archived: "archived",
 };
 
-const categoryLabels: Record<ProjectCategory, string> = {
-  saas:       "SaaS",
-  ai:         "AI",
-  frontend:   "Frontend",
-  fullstack:  "Fullstack",
+const CATEGORY_LABEL: Record<ProjectCategory, string> = {
+  saas: "SaaS",
+  ai: "AI",
+  frontend: "Frontend",
+  fullstack: "Fullstack",
   automation: "Automation",
-  infra:      "Infra",
+  infra: "Infra",
   experiment: "Experiment",
 };
 
+/**
+ * Hairline project card. The whole card links to the case study via an
+ * overlay; demo/source links sit above the overlay (z-20).
+ */
 export function ProjectCard({
   slug,
   title,
@@ -64,102 +67,55 @@ export function ProjectCard({
   demoUrl,
   githubUrl,
   stack = [],
+  href,
   className,
 }: ProjectCardProps) {
-  const statusStyle = statusConfig[status];
-
   return (
-    <motion.article
+    <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl",
-        "border border-white/[0.07] bg-white/[0.03]",
-        "backdrop-blur-sm",
-        "transition-all duration-300",
-        "hover:border-primary/25",
-        "hover:shadow-[0_0_0_1px_rgba(139,92,246,0.2),0_0_40px_rgba(139,92,246,0.12)]",
+        "group relative flex h-full flex-col gap-5 rounded-md border border-border bg-card p-5",
+        "transition-colors duration-200 hover:border-foreground/25",
         className,
       )}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.45, ease: "easeOut" }}
-      whileHover={{ y: -3 }}
     >
-      {/* Top bar accent */}
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      <div className="flex items-start justify-between gap-4">
+        <h3 className="font-mono text-sm font-medium leading-snug text-foreground">{title}</h3>
+        <ArrowUpRight
+          aria-hidden
+          className="h-4 w-4 shrink-0 text-primary transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+        />
+      </div>
 
-      <div className="flex flex-1 flex-col gap-4 p-6">
-        {/* Header (decorative — single tab stop is the overlay link below) */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              variant="outline"
-              className={cn("text-[10px] font-semibold uppercase tracking-wide", statusStyle.className)}
-            >
-              {statusStyle.label}
-            </Badge>
-            {categories.map((category) => (
-              <Badge
-                key={category}
-                variant="outline"
-                className="border-primary/20 bg-primary/8 text-[10px] font-semibold uppercase tracking-wide text-primary"
-              >
-                {categoryLabels[category]}
-              </Badge>
-            ))}
-            {year && (
-              <span className="text-xs text-muted-foreground">{year}</span>
-            )}
-          </div>
-          <span
-            aria-hidden
-            className="shrink-0 rounded-lg p-1.5 text-muted-foreground opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:text-foreground"
-          >
-            <ArrowUpRight className="h-4 w-4" />
+      <p className="flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-3">
+        {shortDescription}
+      </p>
+
+      {stack.length > 0 && (
+        <p className="font-mono text-[0.6875rem] leading-relaxed text-muted-foreground">
+          {stack.slice(0, 5).map((s) => s.name).join(" · ")}
+          {stack.length > 5 && ` · +${stack.length - 5}`}
+        </p>
+      )}
+
+      <div className="flex items-center justify-between gap-3 border-t border-border pt-4 font-mono text-[0.6875rem] text-faint">
+        <span className="uppercase tracking-wider">
+          {[categories.map((c) => CATEGORY_LABEL[c]).join(" / "), year].filter(Boolean).join(" · ")}
+          <span className={cn("ml-2", status === "shipped" ? "text-ok" : "text-faint")}>
+            {STATUS_LABEL[status]}
           </span>
-        </div>
+        </span>
 
-        {/* Content */}
-        <div className="flex-1">
-          <h3 className="mb-2 text-lg font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary">
-            {title}
-          </h3>
-          <p className="text-sm leading-relaxed text-muted-foreground line-clamp-3">
-            {shortDescription}
-          </p>
-        </div>
-
-        {/* Stack */}
-        {stack.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {stack.slice(0, 4).map((tech) => (
-              <StackBadge
-                key={tech.name}
-                name={tech.name}
-                category={tech.category}
-              />
-            ))}
-            {stack.length > 4 && (
-              <span className="inline-flex items-center rounded-full border border-white/10 px-2.5 py-1 text-xs text-muted-foreground">
-                +{stack.length - 4}
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* Footer links — sit ABOVE the overlay (z-20) so demo/github clicks
-            beat the case-study navigation. */}
         {(demoUrl || githubUrl) && (
-          <div className="relative z-20 flex items-center gap-3 border-t border-white/[0.06] pt-4">
+          <span className="relative z-20 flex items-center gap-3">
             {demoUrl && (
               <a
                 href={demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 rounded-md text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                aria-label={`${title} — demo`}
+                className="rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                Demo
               </a>
             )}
             {githubUrl && (
@@ -167,23 +123,21 @@ export function ProjectCard({
                 href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 rounded-md text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                aria-label={`${title} — source`}
+                className="rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               >
-                <GitFork className="h-3.5 w-3.5" />
-                GitHub
+                <IconGithub className="h-3.5 w-3.5" />
               </a>
             )}
-          </div>
+          </span>
         )}
       </div>
 
-      {/* Full-card overlay link — single tab stop covering the whole card.
-          Lower z than the demo/github footer so external links still work. */}
       <Link
-        href={`/projects/${slug}`}
+        href={href ?? `/projects/${slug}`}
         aria-label={title}
-        className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+        className="absolute inset-0 z-10 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       />
-    </motion.article>
+    </article>
   );
 }

@@ -25,13 +25,14 @@ export function CopyEmailButton({ email, copyLabel, copiedLabel, className }: Co
 
   return (
     <button
+      type="button"
       onClick={handleCopy}
       className={cn(
-        "inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-200",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+        "inline-flex h-9 items-center gap-2 rounded-md border px-3 font-mono text-xs transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         copied
-          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-          : "border-white/[0.1] bg-white/[0.04] text-muted-foreground hover:border-white/20 hover:text-foreground",
+          ? "border-ok/50 text-ok"
+          : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground",
         className,
       )}
       aria-label={copied ? copiedLabel : copyLabel}
