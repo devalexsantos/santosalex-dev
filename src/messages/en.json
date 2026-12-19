@@ -394,6 +394,7 @@
       "anon": "writes a copy without project names, to show someone",
       "ai": "AI insights always, never, or delete what the AI wrote",
       "config": "language, scope, default period and the AI insights question"
-    }
+    },
+    "card": "Open-source Claude Code plugin that reads your local history and shows where your tokens went and how to spend fewer, as a local HTML report."
   }
 }

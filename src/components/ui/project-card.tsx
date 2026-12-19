@@ -31,6 +31,8 @@ interface ProjectCardProps {
   githubUrl?: string | null;
   stack?: StackItem[];
   featured?: boolean;
+  /** Overrides the default `/projects/{slug}` destination (e.g. a dedicated page). */
+  href?: string;
   className?: string;
 }
 
@@ -65,6 +67,7 @@ export function ProjectCard({
   demoUrl,
   githubUrl,
   stack = [],
+  href,
   className,
 }: ProjectCardProps) {
   return (
@@ -131,7 +134,7 @@ export function ProjectCard({
       </div>
 
       <Link
-        href={`/projects/${slug}`}
+        href={href ?? `/projects/${slug}`}
         aria-label={title}
         className="absolute inset-0 z-10 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       />

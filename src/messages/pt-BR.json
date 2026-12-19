@@ -627,6 +627,7 @@
       "anon": "grava uma versão sem os nomes dos projetos, para mostrar a alguém",
       "ai": "insights com IA sempre, nunca, ou apaga o que a IA escreveu",
       "config": "idioma, escopo, período padrão e a pergunta dos insights com IA"
-    }
+    },
+    "card": "Plugin open source do Claude Code que lê o histórico local e mostra para onde foram os tokens e como gastar menos, num relatório HTML no seu computador."
   }
 }

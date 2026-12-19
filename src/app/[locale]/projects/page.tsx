@@ -9,6 +9,7 @@ import { routing } from "@/i18n/routing";
 import { SectionHeader } from "@/components/ui/section-header";
 import { ProjectCard } from "@/components/ui/project-card";
 import { CategoryFilter } from "@/components/projects/category-filter";
+import { CLAUDIN_CARD } from "@/lib/claudin";
 
 // ---------------------------------------------------------------------------
 // Metadata
@@ -116,11 +117,24 @@ export default async function ProjectsPage({
 
   // Apply filter
   const activeFilter = (category ?? "all") as FilterKey;
-  const filtered = (() => {
-    if (activeFilter === "all" || !FILTER_KEYS.includes(activeFilter)) return projects;
-    if (activeFilter === "featured") return projects.filter((p) => p.featured);
-    return projects.filter((p) => p.categories.includes(activeFilter as ProjectCategory));
-  })();
+  const matches = (p: { featured: boolean; categories: readonly string[] }) => {
+    if (activeFilter === "all" || !FILTER_KEYS.includes(activeFilter)) return true;
+    if (activeFilter === "featured") return p.featured;
+    return p.categories.includes(activeFilter as ProjectCategory);
+  };
+  const filtered = projects.filter(matches);
+
+  // ClaudIn is not a DB project: pinned first, linking to its dedicated page.
+  const tClaudin = await getTranslations({ locale, namespace: "claudin" });
+  const claudinCard = matches(CLAUDIN_CARD)
+    ? {
+        ...CLAUDIN_CARD,
+        categories: [...CLAUDIN_CARD.categories],
+        stack: [...CLAUDIN_CARD.stack],
+        shortDescription: tClaudin("card"),
+      }
+    : null;
+  const total = filtered.length + (claudinCard ? 1 : 0);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
@@ -132,7 +146,7 @@ export default async function ProjectsPage({
         className="mb-10"
         aside={
           <span className="rounded-sm border border-border px-2.5 py-1 font-mono text-xs text-muted-foreground">
-            {t("count", { count: filtered.length })}
+            {t("count", { count: total })}
           </span>
         }
       />
@@ -145,12 +159,13 @@ export default async function ProjectsPage({
       </div>
 
       {/* Grid */}
-      {filtered.length === 0 ? (
+      {total === 0 ? (
         <p className="rounded-md border border-dashed border-border py-16 text-center font-mono text-sm text-muted-foreground">
           {t("empty")}
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {claudinCard && <ProjectCard {...claudinCard} />}
           {filtered.map((project) => (
             <ProjectCard key={project.id} {...project} />
           ))}

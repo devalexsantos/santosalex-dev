@@ -53,3 +53,16 @@ export const CLAUDIN_COMMANDS = [
   { key: "ai", cmd: "/claudin ai on · ai off · ai delete" },
   { key: "config", cmd: "/claudin config" },
 ] as const;
+
+/** ClaudIn as a projects-grid card (static: it is not a DB project). */
+export const CLAUDIN_CARD = {
+  slug: "claudin",
+  href: "/claudin",
+  title: "ClaudIn",
+  status: "shipped",
+  categories: ["ai", "automation"],
+  year: 2026,
+  githubUrl: CLAUDIN.repoUrl,
+  featured: true,
+  stack: [{ name: "TypeScript" }, { name: "Claude Code plugin" }, { name: "HTML report" }],
+} as const;
