@@ -46,7 +46,7 @@
       "featured": "Destaques"
     },
     "empty": "Nada encontrado nessa categoria.",
-    "count": "{count, plural, one {# projeto} other {# projetos}}"
+    "count": "{count, plural, =1 {# projeto} other {# projetos}}"
   },
   "stack": {
     "eyebrow": "Stack",
@@ -406,7 +406,7 @@
     },
     "minutesShort": "{minutes} min",
     "searchPlaceholder": "Buscar em {count} notas…",
-    "count": "{count, plural, one {# nota} other {# notas}}",
+    "count": "{count, plural, =1 {# nota} other {# notas}}",
     "backToNotes": "cd ../notas",
     "adjacentNav": "Navegação entre notas",
     "previous": "Anterior",
