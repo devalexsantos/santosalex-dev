@@ -145,6 +145,47 @@ manual migration step needed.
 
 ---
 
+## 6. Studio (LinkedIn / X content queue)
+
+`/admin/studio` holds post ideas and drafts until they are approved and
+scheduled. Nothing is posted by the server: there is no LinkedIn/X API
+integration. Posts are published by hand (copy + open the network from the
+post editor) or by Claude Code on Alex's machine with the `publicar-posts`
+skill, which drives his logged-in Chrome and asks before each post. Either way
+the post is then marked as published in the panel.
+
+One extra env var on the App service (Studio → Configurações shows whether it
+is set):
+
+```
+STUDIO_API_TOKEN=<openssl rand -hex 32>   # local Claude skills → /api/studio/*
+```
+
+### Studio API (Bearer `STUDIO_API_TOKEN`)
+
+| Route | Used by |
+|---|---|
+| `POST /api/studio/ingest` | `capturar-insights`: new ideas + drafts (leak check runs again; 422 if anything is flagged) |
+| `GET /api/studio/blocklist` | `capturar-insights`: syncs the forbidden terms |
+| `GET /api/studio/queue[?network=x\|linkedin][&due=1]` | `publicar-posts`: approved/scheduled posts |
+| `POST /api/studio/posts/:id/published` `{ "url"? }` | `publicar-posts`: marks a post as live |
+| `GET /api/studio/context` | `dicas-do-dia`: feedback history, queue, recent posts, metrics |
+| `POST /api/studio/brief` | `dicas-do-dia`: the day's actions + idea suggestions (leak-checked) |
+| `GET /api/studio/metrics` | `coletar-metricas`: latest snapshots + published posts with links |
+| `POST /api/studio/metrics` `{ snapshot?, posts? }` | `coletar-metricas`: profile and per-post numbers |
+| `GET /api/studio/niche` | `radar-do-nicho`: curated profiles + last scan |
+| `POST /api/studio/niche/scan` `{ themes }` | `radar-do-nicho`: themes with Alex's angle (leak-checked) |
+
+### Local skills
+
+The skills (in `~/.claude/skills/`) read `~/.config/studio/config.json`:
+
+```json
+{ "url": "https://<domain>", "token": "<STUDIO_API_TOKEN>" }
+```
+
+---
+
 ## Troubleshooting
 
 - **Boot fails on `CREATE EXTENSION "vector"` / `type "vector" does not exist`**
