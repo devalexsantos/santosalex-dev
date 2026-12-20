@@ -377,6 +377,7 @@ model SocialPost {
   publishedAt  DateTime?
   /// Link to the live post, filled when it is marked as published.
   publishedUrl String?
+  metrics      PostMetric?
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
 
@@ -393,4 +394,54 @@ model StudioSettings {
   /// Default posting hour in America/Sao_Paulo.
   defaultHour Int      @default(8)
   updatedAt   DateTime @updatedAt
+}
+
+enum MetricSource {
+  manual
+  skill
+}
+
+/// Profile numbers, one row per Brazil date (collected weekly by the
+/// `coletar-metricas` skill or typed in the panel). A missing source stays null.
+model MetricSnapshot {
+  id                   String       @id @default(cuid())
+  date                 DateTime     @unique @db.Date
+  xFollowers           Int?
+  xFollowing           Int?
+  linkedinFollowers    Int?
+  linkedinConnections  Int?
+  /// Profile views, last 7 days.
+  linkedinProfileViews Int?
+  /// Post impressions, last 7 days.
+  linkedinImpressions  Int?
+  githubFollowers      Int?
+  claudinStars         Int?
+  note                 String?
+  source               MetricSource @default(manual)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+}
+
+/// Latest numbers of a published post.
+model PostMetric {
+  postId      String     @id
+  post        SocialPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  impressions Int?
+  reactions   Int?
+  comments    Int?
+  reposts     Int?
+  updatedAt   DateTime   @updatedAt
+}
+
+/// "Hoje": 1–3 prioritized actions for a Brazil date, written by the
+/// `dicas-do-dia` skill. Its idea suggestions go to ContentIdea (source ai_daily).
+model DailyBrief {
+  id        String   @id @default(cuid())
+  date      DateTime @unique @db.Date
+  /// [{ title, why, done }]
+  actions   Json
+  /// Short read of the week (optional).
+  summary   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

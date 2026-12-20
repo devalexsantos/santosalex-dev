@@ -8,6 +8,9 @@ import { getStudioSettings } from "@/lib/studio/settings";
 import { nextSlotIso } from "@/lib/studio/time";
 import { PostEditor } from "@/components/admin/studio/post-editor";
 import { NetworkBadge, PostStatusBadge } from "@/components/admin/studio/badges";
+import { PostMetricsForm } from "@/components/admin/studio/metric-forms";
+import { panelClass } from "@/components/admin/studio/ui";
+import { POST_METRIC_LABELS } from "@/lib/studio/metrics";
 
 export const metadata: Metadata = { title: "Post · Studio" };
 
@@ -16,7 +19,7 @@ export default async function SocialPostPage({ params }: { params: Promise<{ id:
   const { id } = await params;
 
   const [post, settings] = await Promise.all([
-    prisma.socialPost.findUnique({ where: { id }, include: { idea: { select: { id: true, title: true } } } }),
+    prisma.socialPost.findUnique({ where: { id }, include: { idea: { select: { id: true, title: true } }, metrics: true } }),
     getStudioSettings(),
   ]);
   if (!post) notFound();
@@ -53,6 +56,17 @@ export default async function SocialPostPage({ params }: { params: Promise<{ id:
           ideaId: post.ideaId,
         }}
       />
+
+      {post.status === "published" && (
+        <div className={`${panelClass} mt-6 max-w-md p-4`}>
+          <PostMetricsForm
+            key={post.metrics?.updatedAt.toISOString() ?? "new"}
+            postId={post.id}
+            labels={POST_METRIC_LABELS}
+            initial={post.metrics}
+          />
+        </div>
+      )}
     </div>
   );
 }

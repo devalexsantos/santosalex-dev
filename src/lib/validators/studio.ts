@@ -85,3 +85,74 @@ export const ingestPayloadSchema = z.object({
   ideas: z.array(ingestIdeaSchema).min(1).max(5),
 });
 export type IngestPayload = z.infer<typeof ingestPayloadSchema>;
+
+// ---------------------------------------------------------------------------
+// Metrics
+// ---------------------------------------------------------------------------
+
+/** Calendar date, YYYY-MM-DD (Brazil date). */
+export const isoDateSchema = z.iso.date();
+
+const count = z.number().int().min(0).max(100_000_000).nullable().optional();
+
+export const METRIC_KEYS = [
+  "xFollowers",
+  "xFollowing",
+  "linkedinFollowers",
+  "linkedinConnections",
+  "linkedinProfileViews",
+  "linkedinImpressions",
+  "githubFollowers",
+  "claudinStars",
+] as const;
+export type MetricKey = (typeof METRIC_KEYS)[number];
+
+export const metricSnapshotSchema = z.object({
+  date: isoDateSchema.optional(),
+  xFollowers: count,
+  xFollowing: count,
+  linkedinFollowers: count,
+  linkedinConnections: count,
+  linkedinProfileViews: count,
+  linkedinImpressions: count,
+  githubFollowers: count,
+  claudinStars: count,
+  note: z.string().trim().max(500).optional(),
+});
+export type MetricSnapshotInput = z.infer<typeof metricSnapshotSchema>;
+
+export const POST_METRIC_KEYS = ["impressions", "reactions", "comments", "reposts"] as const;
+export type PostMetricKey = (typeof POST_METRIC_KEYS)[number];
+
+export const postMetricSchema = z.object({
+  impressions: count,
+  reactions: count,
+  comments: count,
+  reposts: count,
+});
+export type PostMetricInput = z.infer<typeof postMetricSchema>;
+
+export const metricsPayloadSchema = z
+  .object({
+    snapshot: metricSnapshotSchema.optional(),
+    posts: z.array(postMetricSchema.extend({ postId: z.string().min(1) })).max(100).default([]),
+  })
+  .refine((p) => p.snapshot || p.posts.length, "Envie snapshot e/ou posts");
+export type MetricsPayload = z.infer<typeof metricsPayloadSchema>;
+
+// ---------------------------------------------------------------------------
+// Daily brief ("Hoje")
+// ---------------------------------------------------------------------------
+
+export const briefActionSchema = z.object({
+  title: z.string().trim().min(3).max(160),
+  why: z.string().trim().min(3).max(500),
+});
+
+export const briefPayloadSchema = z.object({
+  date: isoDateSchema.optional(),
+  summary: z.string().trim().max(800).optional(),
+  actions: z.array(briefActionSchema).min(1).max(3),
+  ideas: z.array(ingestIdeaSchema).max(5).default([]),
+});
+export type BriefPayload = z.infer<typeof briefPayloadSchema>;

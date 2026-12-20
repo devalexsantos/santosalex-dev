@@ -49,3 +49,23 @@ export function fromLocalInput(value: string): string {
 export function daysAgo(days: number): Date {
   return new Date(Date.now() - days * 24 * 3600_000);
 }
+
+/** Today's Brazil date as YYYY-MM-DD. */
+export function todayKey(now: Date = new Date()): string {
+  return dayKey(now);
+}
+
+/** YYYY-MM-DD → Date for a Prisma `@db.Date` column (UTC midnight). */
+export function dateOnly(key: string): Date {
+  return new Date(`${key}T00:00:00.000Z`);
+}
+
+/** `@db.Date` value → YYYY-MM-DD. */
+export function dateOnlyKey(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+/** `@db.Date` value → "19 de dez." style label (no TZ shift: it is a calendar date). */
+export function formatDay(d: Date | string, opts: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short" }): string {
+  return new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC", ...opts }).format(new Date(d));
+}

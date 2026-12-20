@@ -169,10 +169,14 @@ STUDIO_API_TOKEN=<openssl rand -hex 32>   # local Claude skills → /api/studio/
 | `GET /api/studio/blocklist` | `capturar-insights`: syncs the forbidden terms |
 | `GET /api/studio/queue[?network=x\|linkedin][&due=1]` | `publicar-posts`: approved/scheduled posts |
 | `POST /api/studio/posts/:id/published` `{ "url"? }` | `publicar-posts`: marks a post as live |
+| `GET /api/studio/context` | `dicas-do-dia`: feedback history, queue, recent posts, metrics |
+| `POST /api/studio/brief` | `dicas-do-dia`: the day's actions + idea suggestions (leak-checked) |
+| `GET /api/studio/metrics` | `coletar-metricas`: latest snapshots + published posts with links |
+| `POST /api/studio/metrics` `{ snapshot?, posts? }` | `coletar-metricas`: profile and per-post numbers |
 
 ### Local skills
 
-Both skills (in `~/.claude/skills/`) read `~/.config/studio/config.json`:
+The skills (in `~/.claude/skills/`) read `~/.config/studio/config.json`:
 
 ```json
 { "url": "https://<domain>", "token": "<STUDIO_API_TOKEN>" }

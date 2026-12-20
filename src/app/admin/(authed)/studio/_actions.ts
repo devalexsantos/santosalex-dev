@@ -8,9 +8,17 @@ import { checkLeaksIn, formatFindings } from "@/lib/studio/leak-check";
 import { canTransition, isEditable, lengthErrors } from "@/lib/studio/post-status";
 import { getStudioSettings, parseBlocklist } from "@/lib/studio/settings";
 import { markPublished } from "@/lib/studio/queue";
+import { briefActions } from "@/lib/studio/brief";
+import { saveSnapshot, savePostMetrics } from "@/lib/studio/metrics";
+import { dateOnly } from "@/lib/studio/time";
 import {
   discardSchema,
   ideaFormSchema,
+  isoDateSchema,
+  metricSnapshotSchema,
+  postMetricSchema,
+  type MetricSnapshotInput,
+  type PostMetricInput,
   markPublishedSchema,
   scheduleSchema,
   settingsSchema,
@@ -26,6 +34,8 @@ const STUDIO = "/admin/studio";
 function refresh(...paths: string[]) {
   revalidatePath(STUDIO);
   revalidatePath(`${STUDIO}/calendar`);
+  revalidatePath(`${STUDIO}/today`);
+  revalidatePath(`${STUDIO}/metrics`);
   for (const p of paths) revalidatePath(p);
 }
 
@@ -294,4 +304,52 @@ export async function saveSettings(raw: { blocklist: string; defaultHour: number
   });
   revalidatePath(`${STUDIO}/settings`);
   return { terms: blocklist.length };
+}
+
+// ---------------------------------------------------------------------------
+// Hoje (daily brief)
+// ---------------------------------------------------------------------------
+
+/** Checks/unchecks one action of a day's brief. */
+export async function toggleBriefAction(dateKey: string, index: number): Promise<ActionResult> {
+  await requireAdminSession();
+  if (!isoDateSchema.safeParse(dateKey).success) return { error: "Data inválida." };
+  const brief = await prisma.dailyBrief.findUnique({ where: { date: dateOnly(dateKey) } });
+  if (!brief) return { error: "Dica do dia não encontrada." };
+  const actions = briefActions(brief);
+  if (!actions[index]) return { error: "Ação não encontrada." };
+  actions[index] = { ...actions[index], done: !actions[index].done };
+  await prisma.dailyBrief.update({ where: { id: brief.id }, data: { actions } });
+  refresh();
+  return {};
+}
+
+// ---------------------------------------------------------------------------
+// Metrics
+// ---------------------------------------------------------------------------
+
+export async function saveMetricSnapshot(raw: MetricSnapshotInput): Promise<ActionResult> {
+  await requireAdminSession();
+  const parsed = metricSnapshotSchema.safeParse(raw);
+  if (!parsed.success) return { error: zodError(parsed.error.issues) };
+  await saveSnapshot(parsed.data, "manual");
+  refresh();
+  return {};
+}
+
+export async function deleteMetricSnapshot(id: string): Promise<ActionResult> {
+  await requireAdminSession();
+  await prisma.metricSnapshot.delete({ where: { id } }).catch(() => null);
+  refresh();
+  return {};
+}
+
+export async function savePostMetricsAction(postId: string, raw: PostMetricInput): Promise<ActionResult> {
+  await requireAdminSession();
+  const parsed = postMetricSchema.safeParse(raw);
+  if (!parsed.success) return { error: zodError(parsed.error.issues) };
+  const res = await savePostMetrics([{ postId, ...parsed.data }]);
+  if (!res.saved) return { error: "Só dá para registrar números de post publicado." };
+  refresh(`${STUDIO}/posts/${postId}`);
+  return {};
 }

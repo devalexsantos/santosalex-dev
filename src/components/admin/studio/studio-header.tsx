@@ -2,8 +2,10 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const TABS = [
+  { href: "/admin/studio/today", label: "Hoje" },
   { href: "/admin/studio", label: "Fila" },
   { href: "/admin/studio/calendar", label: "Calendário" },
+  { href: "/admin/studio/metrics", label: "Métricas" },
   { href: "/admin/studio/settings", label: "Configurações" },
 ] as const;
 
