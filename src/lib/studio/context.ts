@@ -3,6 +3,7 @@ import { METRIC_KEYS } from "@/lib/validators/studio";
 import { briefActions } from "./brief";
 import { listSnapshots, series, weeklyDelta } from "./metrics";
 import { PILLARS } from "./pillars";
+import { nicheThemes } from "./niche";
 import { listReadyPosts } from "./queue";
 import { getStudioSettings } from "./settings";
 import { daysAgo, dateOnlyKey, todayKey } from "./time";
@@ -16,7 +17,7 @@ const excerpt = (s: string, n = 240) => (s.length > n ? `${s.slice(0, n)}…` : 
  */
 export async function buildStudioContext(now = new Date()) {
   const since = daysAgo(30);
-  const [settings, feedback, pendingIdeas, ready, drafts, published, snapshots, briefs] = await Promise.all([
+  const [settings, feedback, pendingIdeas, ready, drafts, published, snapshots, briefs, nicheCount, nicheScan] = await Promise.all([
     getStudioSettings(),
     prisma.contentIdea.findMany({
       where: { status: { in: ["approved", "discarded"] } },
@@ -40,6 +41,8 @@ export async function buildStudioContext(now = new Date()) {
     }),
     listSnapshots(8),
     prisma.dailyBrief.findMany({ orderBy: { date: "desc" }, take: 5 }),
+    prisma.nicheProfile.count({ where: { active: true } }),
+    prisma.nicheScan.findFirst({ orderBy: { date: "desc" } }),
   ]);
 
   const pillarCount = Object.fromEntries(Object.keys(PILLARS).map((k) => [k, 0])) as Record<string, number>;
@@ -78,6 +81,11 @@ export async function buildStudioContext(now = new Date()) {
     metrics: {
       latest: Object.fromEntries(METRIC_KEYS.map((k) => [k, weeklyDelta(series(snapshots, k))])),
       snapshots: snapshots.map((s) => ({ date: dateOnlyKey(s.date), ...Object.fromEntries(METRIC_KEYS.map((k) => [k, s[k]])), note: s.note })),
+    },
+    /** Latest niche read: themes with Alex's angle (`ideaId` = already turned into an idea). */
+    niche: {
+      profiles: nicheCount,
+      lastScan: nicheScan ? { date: dateOnlyKey(nicheScan.date), themes: nicheThemes(nicheScan) } : null,
     },
     recentBriefs: briefs.map((b) => ({ date: dateOnlyKey(b.date), summary: b.summary, actions: briefActions(b) })),
   };

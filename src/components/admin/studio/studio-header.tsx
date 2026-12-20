@@ -6,6 +6,7 @@ const TABS = [
   { href: "/admin/studio", label: "Fila" },
   { href: "/admin/studio/calendar", label: "Calendário" },
   { href: "/admin/studio/metrics", label: "Métricas" },
+  { href: "/admin/studio/niche", label: "Nicho" },
   { href: "/admin/studio/settings", label: "Configurações" },
 ] as const;
 

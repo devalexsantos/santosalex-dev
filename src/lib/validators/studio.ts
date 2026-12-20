@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeHandle } from "@/lib/studio/niche-handle";
 
 export const pillarSchema = z.enum([
   "ai_dev_workflow",
@@ -156,3 +157,44 @@ export const briefPayloadSchema = z.object({
   ideas: z.array(ingestIdeaSchema).max(5).default([]),
 });
 export type BriefPayload = z.infer<typeof briefPayloadSchema>;
+
+// ---------------------------------------------------------------------------
+// Niche
+// ---------------------------------------------------------------------------
+
+export const nicheProfileSchema = z
+  .object({
+    network: networkSchema,
+    handle: z.string().trim().min(1, "Informe o perfil").max(300),
+    name: z.string().trim().max(120).optional(),
+    note: z.string().trim().max(300).optional(),
+  })
+  .transform((v, ctx) => {
+    const handle = normalizeHandle(v.network, v.handle);
+    if (!handle) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["handle"],
+        message: v.network === "x" ? "Use @usuario ou o link do perfil no X" : "Use o link do perfil ou página no LinkedIn",
+      });
+      return z.NEVER;
+    }
+    return { ...v, handle, name: v.name || null, note: v.note || null };
+  });
+export type NicheProfileInput = z.input<typeof nicheProfileSchema>;
+
+export const nicheThemeSchema = z.object({
+  theme: z.string().trim().min(3).max(120),
+  /** What the niche is discussing, in our own words (no copied text). */
+  signal: z.string().trim().min(3).max(400),
+  /** Alex's angle on it. */
+  angle: z.string().trim().min(3).max(400),
+  pillar: pillarSchema,
+  handles: z.array(z.string().trim().min(1).max(120)).max(10).default([]),
+});
+
+export const nicheScanPayloadSchema = z.object({
+  date: isoDateSchema.optional(),
+  themes: z.array(nicheThemeSchema).min(1).max(8),
+});
+export type NicheScanPayload = z.infer<typeof nicheScanPayloadSchema>;

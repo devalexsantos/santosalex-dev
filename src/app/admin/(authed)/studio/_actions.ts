@@ -11,11 +11,14 @@ import { markPublished } from "@/lib/studio/queue";
 import { briefActions } from "@/lib/studio/brief";
 import { saveSnapshot, savePostMetrics } from "@/lib/studio/metrics";
 import { dateOnly } from "@/lib/studio/time";
+import { ideaFromTheme } from "@/lib/studio/niche";
 import {
   discardSchema,
   ideaFormSchema,
   isoDateSchema,
   metricSnapshotSchema,
+  nicheProfileSchema,
+  type NicheProfileInput,
   postMetricSchema,
   type MetricSnapshotInput,
   type PostMetricInput,
@@ -36,6 +39,7 @@ function refresh(...paths: string[]) {
   revalidatePath(`${STUDIO}/calendar`);
   revalidatePath(`${STUDIO}/today`);
   revalidatePath(`${STUDIO}/metrics`);
+  revalidatePath(`${STUDIO}/niche`);
   for (const p of paths) revalidatePath(p);
 }
 
@@ -352,4 +356,45 @@ export async function savePostMetricsAction(postId: string, raw: PostMetricInput
   if (!res.saved) return { error: "Só dá para registrar números de post publicado." };
   refresh(`${STUDIO}/posts/${postId}`);
   return {};
+}
+
+// ---------------------------------------------------------------------------
+// Niche
+// ---------------------------------------------------------------------------
+
+export async function addNicheProfile(raw: NicheProfileInput): Promise<ActionResult> {
+  await requireAdminSession();
+  const parsed = nicheProfileSchema.safeParse(raw);
+  if (!parsed.success) return { error: zodError(parsed.error.issues) };
+  const exists = await prisma.nicheProfile.findUnique({
+    where: { network_handle: { network: parsed.data.network, handle: parsed.data.handle } },
+  });
+  if (exists) return { error: "Esse perfil já está na lista." };
+  await prisma.nicheProfile.create({ data: parsed.data });
+  refresh();
+  return {};
+}
+
+export async function toggleNicheProfile(id: string): Promise<ActionResult> {
+  await requireAdminSession();
+  const p = await prisma.nicheProfile.findUnique({ where: { id }, select: { active: true } });
+  if (!p) return { error: "Perfil não encontrado." };
+  await prisma.nicheProfile.update({ where: { id }, data: { active: !p.active } });
+  refresh();
+  return {};
+}
+
+export async function deleteNicheProfile(id: string): Promise<ActionResult> {
+  await requireAdminSession();
+  await prisma.nicheProfile.delete({ where: { id } }).catch(() => null);
+  refresh();
+  return {};
+}
+
+export async function ideaFromNicheTheme(scanId: string, index: number): Promise<ActionResult<{ ideaId: string }>> {
+  await requireAdminSession();
+  const res = await ideaFromTheme(scanId, index);
+  if ("error" in res) return { error: res.error };
+  refresh();
+  return { ideaId: res.ideaId };
 }

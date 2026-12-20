@@ -173,6 +173,8 @@ STUDIO_API_TOKEN=<openssl rand -hex 32>   # local Claude skills → /api/studio/
 | `POST /api/studio/brief` | `dicas-do-dia`: the day's actions + idea suggestions (leak-checked) |
 | `GET /api/studio/metrics` | `coletar-metricas`: latest snapshots + published posts with links |
 | `POST /api/studio/metrics` `{ snapshot?, posts? }` | `coletar-metricas`: profile and per-post numbers |
+| `GET /api/studio/niche` | `radar-do-nicho`: curated profiles + last scan |
+| `POST /api/studio/niche/scan` `{ themes }` | `radar-do-nicho`: themes with Alex's angle (leak-checked) |
 
 ### Local skills
 

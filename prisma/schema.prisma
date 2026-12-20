@@ -445,3 +445,30 @@ model DailyBrief {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+/// Curated profiles of the niche, read (never interacted with) by the
+/// `radar-do-nicho` skill to spot themes worth an angle of Alex's.
+model NicheProfile {
+  id        String        @id @default(cuid())
+  network   SocialNetwork
+  /// X: username without "@". LinkedIn: path after linkedin.com/, e.g. "in/some-dev".
+  handle    String
+  name      String?
+  /// Why this profile is on the list.
+  note      String?
+  active    Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@unique([network, handle])
+}
+
+/// Result of one niche read: themes only (no copied post text).
+model NicheScan {
+  id        String   @id @default(cuid())
+  date      DateTime @unique @db.Date
+  /// [{ theme, signal, angle, pillar, handles: string[], idea?: id }]
+  themes    Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
